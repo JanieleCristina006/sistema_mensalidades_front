@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+:root {
+  --color-primary: #1B6442;
+  --color-primary-dark: #145036;
+  --color-primary-light: #2E7D5A;
+  --color-primary-soft: #A7D7C5;
+  --color-background: #F5F7F6;
+  --color-surface: #FFFFFF;
+  --color-border: #E0E5E3;
+  --color-text-primary: #1F2D2A;
+  --color-text-secondary: #6B7C77;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-info: #3B82F6;
+  --color-sidebar-start: #0F3B2B;
+  --color-sidebar-end: #08291F;
+  --color-sidebar-active: #236B4D;
+  --color-sidebar-muted: #D8EFE6;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
