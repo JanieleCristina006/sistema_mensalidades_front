@@ -1,171 +1,174 @@
-import { CreditCard, Eye, X } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  FilePlus,
+  Plus,
+  User,
+  Phone,
+  Mail,
+  CreditCard,
+} from "lucide-react";
+
 import type { ClienteComStatusAssinatura } from "../types/clientes";
 import { getStatusAssinaturaStyle } from "../utils/statusAssinatura";
+
+import { ModalShell } from "./ui/ModalShell";
+import { PrimaryButton } from "./ui/PrimaryButton";
+import { StatusBadge } from "./ui/StatusBadge";
 
 type VisualizarClienteModalProps = {
   cliente: ClienteComStatusAssinatura;
   onClose: () => void;
+  onNovaAssinatura?: (cliente: ClienteComStatusAssinatura) => void;
 };
+
+/* ---------------- helpers ---------------- */
+
+const formatCPF = (cpf: string) =>
+  cpf.replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+
+const formatPhone = (phone: string) =>
+  phone.replace(/\D/g, "").replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+
+const formatDate = (date?: string) =>
+  date ? new Date(date).toLocaleDateString("pt-BR") : "-";
+
+/* ---------------- component ---------------- */
 
 export const VisualizarClienteModal = ({
   cliente,
   onClose,
+  onNovaAssinatura,
 }: VisualizarClienteModalProps) => {
-  const iniciais = cliente.nome
-    .split(" ")
-    .slice(0, 2)
-    .map((parte) => parte[0])
-    .join("");
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2D2A]/40 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="visualizar-cliente-title"
-      onMouseDown={onClose}
+    <ModalShell
+      title="Detalhes do cliente"
+      titleId="visualizar-cliente-title"
+      description="Informações e assinaturas vinculadas"
+      icon={User}
+      onClose={onClose}
     >
-      <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-xl"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-              <Eye className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h3
-                id="visualizar-cliente-title"
-                className="text-base font-semibold text-[var(--color-text-primary)]"
-              >
-                Visualizar cliente
-              </h3>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                Dados do cadastro e assinatura
-              </p>
-            </div>
-          </div>
+      <div className="space-y-6 p-5">
 
-          <button
-            type="button"
-            aria-label="Fechar modal"
-            onClick={onClose}
-            className="rounded-lg p-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-background)] hover:text-[var(--color-text-primary)]"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+        {/* DADOS */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ClienteInfo icon={User} label="Nome" value={cliente.nome} />
+          <ClienteInfo icon={Mail} label="Email" value={cliente.email} />
+          <ClienteInfo icon={CreditCard} label="CPF" value={formatCPF(cliente.cpf)} />
+          <ClienteInfo icon={Phone} label="Telefone" value={formatPhone(cliente.telefone)} />
         </div>
 
-        <div className="p-4">
-          <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-base font-bold text-[var(--color-primary)]">
-              {iniciais}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-[var(--color-text-primary)]">
-                {cliente.nome}
-              </p>
-              <p className="truncate text-sm text-[var(--color-text-secondary)]">
-                {cliente.email}
-              </p>
-            </div>
+        {/* ASSINATURAS */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <FilePlus className="h-4 w-4 text-[var(--color-primary)]" />
+            <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Assinaturas
+            </h3>
           </div>
 
-          <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-[var(--color-border)] p-3">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
-                CPF
-              </dt>
-              <dd className="mt-1 text-sm font-semibold text-[var(--color-text-primary)]">
-                {cliente.cpf}
-              </dd>
-            </div>
-            <div className="rounded-lg border border-[var(--color-border)] p-3">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
-                Telefone
-              </dt>
-              <dd className="mt-1 text-sm font-semibold text-[var(--color-text-primary)]">
-                {cliente.telefone}
-              </dd>
-            </div>
-            <div className="rounded-lg border border-[var(--color-border)] p-3">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
-                ID
-              </dt>
-              <dd className="mt-1 text-sm font-semibold text-[var(--color-text-primary)]">
-                #{cliente.id}
-              </dd>
-            </div>
-          </dl>
+          {cliente.assinaturas.length > 0 ? (
+            <div className="space-y-3">
+              {cliente.assinaturas.map((assinatura) => {
+                const status = getStatusAssinaturaStyle(assinatura.status);
 
-          <div className="mt-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Assinaturas
-              </h4>
-              <span className="text-xs font-semibold text-[var(--color-text-secondary)]">
-                {cliente.assinaturas.length} plano(s)
-              </span>
-            </div>
+                return (
+                  <div
+                    key={assinatura.id}
+                    className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4 transition hover:border-[var(--color-primary-soft)] hover:shadow-lg"
+                  >
+                    <div className="flex items-start justify-between gap-4">
 
-            {cliente.assinaturas.length > 0 ? (
-              <div className="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)]">
-                {cliente.assinaturas.map((assinatura) => {
-                  const statusAssinatura = getStatusAssinaturaStyle(
-                    assinatura.status,
-                  );
-
-                  return (
-                    <div
-                      key={assinatura.id}
-                      className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                          <CreditCard className="h-5 w-5" aria-hidden="true" />
+                      <div className="flex gap-4">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)]/20">
+                          <CheckCircle2 className="h-6 w-6 text-[var(--color-primary)]" />
                         </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
-                            {assinatura.planoNome}
-                          </p>
-                          <p className="text-xs text-[var(--color-text-secondary)]">
-                            Inicio em {assinatura.dataInicio}
-                          </p>
+
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-semibold text-[var(--color-text-primary)]">
+                              {assinatura.plano.nome}
+                            </p>
+
+                            <StatusBadge
+                              label={status.label}
+                              style={{
+                                backgroundColor: status.background,
+                                color: status.color,
+                              }}
+                            />
+                          </div>
+
+                          <div className="flex flex-col gap-1 text-xs text-[var(--color-text-secondary)]">
+                            <span className="flex items-center gap-2">
+                              <CalendarDays className="h-3.5 w-3.5" />
+                              Início: {formatDate(assinatura.data_inicio)}
+                            </span>
+
+                            <span>
+                              Vencimento: {formatDate(assinatura.proximo_vencimento)}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      <span
-                        className="w-fit rounded-full px-2.5 py-1 text-xs font-semibold"
-                        style={{
-                          backgroundColor: statusAssinatura.background,
-                          color: statusAssinatura.color,
-                        }}
-                      >
-                        {statusAssinatura.label}
-                      </span>
+                      <ArrowRight className="h-5 w-5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)]" />
                     </div>
-                  );
-                })}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary-soft)]/20">
+                <FilePlus className="h-7 w-7 text-[var(--color-primary)]" />
               </div>
-            ) : (
-              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-4 text-center text-sm text-[var(--color-text-secondary)]">
-                Nenhuma assinatura cadastrada para este cliente.
-              </div>
-            )}
-          </div>
-        </div>
 
-        <div className="flex justify-end border-t border-[var(--color-border)] p-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-10 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-background)]"
-          >
-            Fechar
-          </button>
+              <h4 className="mt-4 text-sm font-semibold text-[var(--color-text-primary)]">
+                Nenhuma assinatura encontrada
+              </h4>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+
+      {/* FOOTER */}
+      {/* <div className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] p-4 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex h-10 items-center justify-center rounded-xl border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-background)]"
+        >
+          Fechar
+        </button>
+
+        {onNovaAssinatura && (
+          <PrimaryButton icon={Plus} onClick={() => onNovaAssinatura(cliente)}>
+            Nova assinatura
+          </PrimaryButton>
+        )}
+      </div> */}
+    </ModalShell>
   );
 };
+
+
+type ClienteInfoProps = {
+  icon: any;
+  label: string;
+  value: string;
+};
+
+const ClienteInfo = ({ icon: Icon, label, value }: ClienteInfoProps) => (
+  <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
+      <Icon className="h-3.5 w-3.5" />
+      {label}
+    </div>
+
+    <p className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">
+      {value || "-"}
+    </p>
+  </div>
+);

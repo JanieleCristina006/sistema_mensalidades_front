@@ -2,27 +2,76 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #1B6442;
-  --color-primary-dark: #145036;
-  --color-primary-light: #2E7D5A;
-  --color-primary-soft: #A7D7C5;
-  --color-background: #F5F7F6;
+  /* Primary */
+  --color-primary: #0F766E;
+  --color-primary-dark: #115E59;
+  --color-primary-light: #14B8A6;
+  --color-primary-soft: #CCFBF1;
+
+  /* Backgrounds */
+  --color-background: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-border: #E0E5E3;
-  --color-text-primary: #1F2D2A;
-  --color-text-secondary: #6B7C77;
-  --color-success: #22C55E;
+  --color-border: #E2E8F0;
+
+  /* Text */
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #64748B;
+
+  /* Status */
+  --color-success: #16A34A;
   --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #3B82F6;
-  --color-sidebar-start: #0F3B2B;
-  --color-sidebar-end: #08291F;
-  --color-sidebar-active: #236B4D;
-  --color-sidebar-muted: #D8EFE6;
+  --color-error: #DC2626;
+  --color-info: #0891B2;
+
+  /* Sidebar */
+  --color-sidebar-start: #0F172A;
+  --color-sidebar-end: #1E293B;
+  --color-sidebar-active: #0F766E;
+  --color-sidebar-muted: #CBD5E1;
+
+  /* Extras */
+  --color-card-hover: #F1F5F9;
+  --color-input: #F8FAFC;
+  --color-ring: rgba(15, 118, 110, 0.25);
 }
 
 body {
   background: var(--color-background);
   color: var(--color-text-primary);
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    "Inter",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Scrollbar */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Seleção */
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
 }

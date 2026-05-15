@@ -1,4 +1,8 @@
-export type StatusAssinatura = "ACTIVE" | "CANCELLED" | "OVERDUE" | "PENDING";
+export type StatusAssinatura =
+  | "ACTIVE"
+  | "CANCELLED"
+  | "OVERDUE"
+  | "PENDING";
 
 export type StatusAssinaturaFiltro =
   | StatusAssinatura
@@ -11,14 +15,9 @@ export type Cliente = {
   email: string;
   cpf: string;
   telefone: string;
-};
+  criado_em?: string;
 
-export type AssinaturaCliente = {
-  id: number;
-  planoId: number;
-  planoNome: string;
-  dataInicio: string;
-  status: StatusAssinatura;
+  status: "ACTIVE" | "INACTIVE";
 };
 
 export type PlanoAssinatura = {
@@ -26,9 +25,37 @@ export type PlanoAssinatura = {
   nome: string;
 };
 
-export type ClienteComStatusAssinatura = Cliente & {
-  statusAssinatura: StatusAssinatura | null;
-  assinaturas: AssinaturaCliente[];
+export type AssinaturaCliente = {
+  id: number;
+
+  client_id: number;
+
+  plano_id: number;
+
+  status: StatusAssinatura;
+
+  data_inicio: string;
+
+  data_ultimo_pagamento: string | null;
+
+  proximo_vencimento: string;
+
+  criado_em: string;
+
+  atualizado_em: string;
+
+  plano: PlanoAssinatura;
 };
 
-export type NovoCliente = Omit<Cliente, "id">;
+export type ClienteComStatusAssinatura =
+  Cliente & {
+    assinaturas: AssinaturaCliente[];
+  };
+
+export type NovoCliente =
+  Omit<Cliente, "id" | "criado_em">;
+
+export type NovoClienteComPlano =
+  NovoCliente & {
+    planoId: number;
+  };

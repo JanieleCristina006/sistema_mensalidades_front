@@ -10,28 +10,49 @@ import {
   ShieldCheck,
   LogOut,
 } from "lucide-react";
-import type { PageId } from "../types/navigation";
+
+import { NavLink } from "react-router-dom";
 
 type SidebarProps = {
   isOpen: boolean;
-  activePage: PageId;
   onToggle: () => void;
-  onNavigate: (page: PageId) => void;
 };
 
 export const Sidebar = ({
   isOpen,
-  activePage,
   onToggle,
-  onNavigate,
 }: SidebarProps) => {
   const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "clientes", label: "Clientes", icon: Users },
-    { id: "planos", label: "Planos", icon: Package },
-    { id: "assinaturas", label: "Assinaturas", icon: CreditCard },
-    { id: "pagamentos", label: "Pagamentos", icon: DollarSign },
-    { id: "administradores", label: "Administradores", icon: ShieldCheck },
+    {
+      path: "/dashboard",
+      label: "Dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      path: "/clientes",
+      label: "Clientes",
+      icon: Users,
+    },
+    {
+      path: "/planos",
+      label: "Planos",
+      icon: Package,
+    },
+    {
+      path: "/assinaturas",
+      label: "Assinaturas",
+      icon: CreditCard,
+    },
+    {
+      path: "/pagamentos",
+      label: "Pagamentos",
+      icon: DollarSign,
+    },
+    {
+      path: "/administradores",
+      label: "Administradores",
+      icon: ShieldCheck,
+    },
   ];
 
   return (
@@ -53,14 +74,16 @@ export const Sidebar = ({
             }`}
           >
             <div className="h-8 w-8 rounded-lg bg-white/15 flex items-center justify-center ring-1 ring-white/15">
-              <WalletCards className="h-5 w-5" aria-hidden="true" />
+              <WalletCards className="h-5 w-5" />
             </div>
-            <h1 className="text-sm font-semibold text-white">Mensalidades</h1>
+
+            <h1 className="text-sm font-semibold text-white">
+              Mensalidades
+            </h1>
           </div>
 
           <button
             type="button"
-            aria-label={isOpen ? "Fechar sidebar" : "Abrir sidebar"}
             onClick={onToggle}
             className={`h-9 w-9 rounded-lg flex items-center justify-center ${
               isOpen
@@ -69,33 +92,32 @@ export const Sidebar = ({
             }`}
           >
             {isOpen ? (
-              <PanelLeftClose className="h-5 w-5" aria-hidden="true" />
+              <PanelLeftClose className="h-5 w-5" />
             ) : (
-              <PanelLeftOpen className="h-5 w-5" aria-hidden="true" />
+              <PanelLeftOpen className="h-5 w-5" />
             )}
           </button>
         </header>
 
-       
+        {/* MENU */}
         <nav className="flex flex-col gap-2 p-2 mt-4">
           {menuItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activePage === item.id;
 
             return (
-              <button
-                key={item.id}
-                type="button"
+              <NavLink
+                key={item.path}
+                to={item.path}
                 title={!isOpen ? item.label : ""}
-                aria-current={isActive ? "page" : undefined}
-                onClick={() => onNavigate(item.id as PageId)}
-                className={`flex w-full items-center gap-3 p-2 rounded-lg text-left transition-colors ${
-                  isActive
-                    ? "bg-(--color-sidebar-active) text-white shadow-sm"
-                    : "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
-                }`}
+                className={({ isActive }) =>
+                  `flex w-full items-center gap-3 p-2 rounded-lg text-left transition-colors ${
+                    isActive
+                      ? "bg-(--color-sidebar-active) text-white shadow-sm"
+                      : "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
+                  }`
+                }
               >
-                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <Icon className="h-5 w-5 shrink-0" />
 
                 <span
                   className={`whitespace-nowrap transition-all ${
@@ -104,13 +126,13 @@ export const Sidebar = ({
                 >
                   {item.label}
                 </span>
-              </button>
+              </NavLink>
             );
           })}
         </nav>
       </div>
 
-     
+      {/* FOOTER */}
       <div className="border-t border-white/10 p-2">
         <div
           className={`flex items-center gap-3 p-2 rounded-lg ${
@@ -129,7 +151,10 @@ export const Sidebar = ({
             }`}
           >
             <span className="text-sm font-medium">Janiele</span>
-            <span className="text-xs text-(--color-sidebar-muted)">Admin</span>
+
+            <span className="text-xs text-(--color-sidebar-muted)">
+              Admin
+            </span>
           </div>
         </div>
 
@@ -139,7 +164,7 @@ export const Sidebar = ({
             isOpen ? "" : "justify-center"
           }`}
         >
-          <LogOut className="h-5 w-5" aria-hidden="true" />
+          <LogOut className="h-5 w-5" />
 
           <span
             className={`transition-all ${

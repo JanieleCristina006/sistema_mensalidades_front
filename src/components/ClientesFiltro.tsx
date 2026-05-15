@@ -1,75 +1,48 @@
-import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
-import type { StatusAssinaturaFiltro } from "../types/clientes";
+import { ClearFiltersButton } from "./ui/ClearFiltersButton";
+import { SearchInput } from "./ui/SearchInput";
 
 type ClientesFiltroProps = {
   busca: string;
-  statusAssinatura: StatusAssinaturaFiltro;
+  status: string;
   onBuscaChange: (busca: string) => void;
-  onStatusAssinaturaChange: (status: StatusAssinaturaFiltro) => void;
+  onStatusChange: (status: string) => void;
   onLimparFiltros: () => void;
 };
 
 export const ClientesFiltro = ({
   busca,
-  statusAssinatura,
+  status,
   onBuscaChange,
-  onStatusAssinaturaChange,
+  onStatusChange,
   onLimparFiltros,
 }: ClientesFiltroProps) => {
-  const possuiFiltros = busca.length > 0 || statusAssinatura !== "todos";
+  const possuiFiltros =
+    busca.trim().length > 0 || status !== "ALL";
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative min-w-0 sm:w-72">
-        <Search
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-secondary)"
-          aria-hidden="true"
-        />
-        <input
-          type="text"
-          placeholder="Buscar cliente..."
-          value={busca}
-          onChange={(event) => onBuscaChange(event.target.value)}
-          className="h-10 w-full rounded-lg border border-(--color-border) bg-(--color-background) pl-9 pr-3 text-sm text-(--color-text-primary) outline-none transition-colors placeholder:text-(--color-text-secondary) focus:border-(--color-primary)"
-        />
-      </div>
+    <div className="flex w-full flex-col gap-3 lg:w-auto lg:flex-row lg:items-center">
 
-      <div className="relative sm:w-56">
-        <SlidersHorizontal
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-secondary)"
-          aria-hidden="true"
-        />
-        <select
-          value={statusAssinatura}
-          onChange={(event) =>
-            onStatusAssinaturaChange(
-              event.target.value as StatusAssinaturaFiltro,
-            )
-          }
-          className="h-10 w-full appearance-none rounded-lg border border-(--color-border) bg-(--color-surface) pl-9 pr-9 text-sm font-semibold text-[var(--color-text-primary)] shadow-sm outline-none transition-colors hover:border-(--color-primary-soft) focus:border-(--color-primary)"
-          aria-label="Filtrar por status da assinatura"
-        >
-          <option value="todos">Todas as assinaturas</option>
-          <option value="ACTIVE">Ativas</option>
-          <option value="CANCELLED">Canceladas</option>
-          <option value="OVERDUE">Em atraso</option>
-          <option value="PENDING">Pendentes</option>
-        </select>
-        <ChevronDown
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-secondary)"
-          aria-hidden="true"
-        />
-      </div>
+      <SearchInput
+        containerClassName="w-full lg:w-80"
+        placeholder="Buscar por nome, email ou CPF..."
+        value={busca}
+        onChange={(event) => onBuscaChange(event.target.value)}
+      />
+
+      <select
+        value={status}
+        onChange={(event) => onStatusChange(event.target.value)}
+        className="h-10 rounded-lg border border-(--color-border) bg-(--color-surface) px-3 text-sm text-(--color-text-primary)"
+      >
+        <option value="ALL">Todos</option>
+        <option value="ACTIVE">Ativos</option>
+        <option value="INACTIVE">Inativos</option>
+      </select>
 
       {possuiFiltros && (
-        <button
-          type="button"
-          onClick={onLimparFiltros}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-background)]"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-          Limpar
-        </button>
+        <ClearFiltersButton onClick={onLimparFiltros}>
+          Limpar filtros
+        </ClearFiltersButton>
       )}
     </div>
   );

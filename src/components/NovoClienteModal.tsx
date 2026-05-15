@@ -1,173 +1,220 @@
 import { useState, type FormEvent } from "react";
-import { Check, UserPlus, X } from "lucide-react";
-import type { NovoCliente } from "../types/clientes";
+import { Check, ChevronDown, UserPlus } from "lucide-react";
+import { IMaskInput } from "react-imask";
+import { toast } from "react-toastify";
+
+import { clienteSchema } from "../schemas/clienteSchema";
+import { Spinner } from "./Spnnier.tsx";
+
+import type { NovoCliente, PlanoAssinatura } from "../types/clientes";
+
+import { ModalActions } from "./ui/ModalActions";
+import { ModalShell } from "./ui/ModalShell";
 
 type NovoClienteModalProps = {
   onClose: () => void;
-  onSalvar: (cliente: NovoCliente) => void;
+  planos: PlanoAssinatura[];
 };
 
 const clienteInicial: NovoCliente = {
-  nome: "",
-  email: "",
   cpf: "",
+  email: "",
+  nome: "",
   telefone: "",
 };
 
 export const NovoClienteModal = ({
   onClose,
-  onSalvar,
+  planos,
 }: NovoClienteModalProps) => {
   const [cliente, setCliente] = useState<NovoCliente>(clienteInicial);
+  const [planoId, setPlanoId] = useState(planos[0]?.id ?? 0);
+  const [loading, setLoading] = useState(false);
 
-  const salvarCliente = (event: FormEvent<HTMLFormElement>) => {
+  const setField = (field: keyof NovoCliente, value: string) => {
+    setCliente((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const salvarCliente = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    onSalvar({
-      nome: cliente.nome.trim(),
-      email: cliente.email.trim(),
-      cpf: cliente.cpf.trim(),
-      telefone: cliente.telefone.trim(),
+    if (planoId === 0 || loading) return;
+
+    const result = clienteSchema.safeParse({
+      ...cliente,
+      planoId,
     });
+
+    if (!result.success) {
+      toast.error("Verifique os campos do formulário");
+      console.log(result.error.format());
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        toast.error("Usuário não autenticado");
+        return;
+      }
+
+      const response = await fetch(
+        "https://sistemamensalidades.vps8317.panel.icontainer.cloud/clientes",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            nome: cliente.nome.trim(),
+            email: cliente.email.trim(),
+            cpf: cliente.cpf.replace(/\D/g, ""),
+            telefone: cliente.telefone.replace(/\D/g, ""),
+            plano_id: planoId,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        toast.error("Erro ao salvar cliente");
+        return;
+      }
+
+      toast.success("Cliente criado com sucesso!");
+
+      setCliente(clienteInicial);
+      setPlanoId(planos[0]?.id ?? 0);
+
+      onClose();
+    } catch (error) {
+      console.error(error);
+      toast.error("Erro inesperado ao salvar cliente");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F2D2A]/40 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="novo-cliente-title"
-      onMouseDown={onClose}
+    <ModalShell
+      title="Novo cliente"
+      titleId="novo-cliente-title"
+      description="Cadastre um cliente e vincule um plano"
+      icon={UserPlus}
+      onClose={onClose}
     >
-      <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-xl"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] p-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-              <UserPlus className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <h3
-                id="novo-cliente-title"
-                className="text-base font-semibold text-[var(--color-text-primary)]"
-              >
-                Novo cliente
-              </h3>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                Dados principais do cadastro
-              </p>
-            </div>
-          </div>
+      <form onSubmit={salvarCliente}>
+        <div className="grid gap-5 p-5 sm:grid-cols-2">
 
-          <button
-            type="button"
-            aria-label="Fechar modal"
-            onClick={onClose}
-            className="rounded-lg p-2 text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-background)] hover:text-[var(--color-text-primary)]"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+          {/* NOME */}
+          <label className="flex flex-col gap-2 sm:col-span-2">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Nome completo
+            </span>
+
+            <input
+              type="text"
+              required
+              value={cliente.nome}
+              onChange={(e) => setField("nome", e.target.value)}
+              disabled={loading}
+              className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
+            />
+          </label>
+
+          {/* EMAIL */}
+          <label className="flex flex-col gap-2 sm:col-span-2">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Email
+            </span>
+
+            <input
+              type="email"
+              required
+              value={cliente.email}
+              onChange={(e) => setField("email", e.target.value)}
+              disabled={loading}
+              className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
+            />
+          </label>
+
+          {/* CPF */}
+          <label className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              CPF
+            </span>
+
+            <IMaskInput
+              mask="000.000.000-00"
+              placeholder="000.000.000-00"
+              value={cliente.cpf}
+              onAccept={(value) => setField("cpf", value)}
+              disabled={loading}
+              className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
+            />
+          </label>
+
+          {/* TELEFONE */}
+          <label className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Telefone
+            </span>
+
+            <IMaskInput
+              mask="(00) 00000-0000"
+              placeholder="(00) 00000-0000"
+              value={cliente.telefone}
+              onAccept={(value) => setField("telefone", value)}
+              disabled={loading}
+              className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
+            />
+          </label>
+
+        
+          <label className="flex flex-col gap-2 sm:col-span-2">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Plano
+            </span>
+
+            <div className="relative">
+              <select
+                required
+                value={planoId}
+                onChange={(e) => setPlanoId(Number(e.target.value))}
+                disabled={loading}
+                className="h-11 w-full appearance-none rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 pr-10 text-sm outline-none focus:border-[var(--color-primary)]"
+              >
+                {planos.length === 0 && (
+                  <option value={0}>Nenhum plano disponível</option>
+                )}
+
+                {planos.map((plano) => (
+                  <option key={plano.id} value={plano.id}>
+                    {plano.id} - {plano.nome}
+                  </option>
+                ))}
+              </select>
+
+              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-secondary)]" />
+            </div>
+          </label>
+
         </div>
 
-        <form onSubmit={salvarCliente}>
-          <div className="grid max-h-[calc(100vh-12rem)] gap-4 overflow-y-auto p-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-2 sm:col-span-2">
-              <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Nome completo
-              </span>
-              <input
-                type="text"
-                required
-                value={cliente.nome}
-                onChange={(event) =>
-                  setCliente((clienteAtual) => ({
-                    ...clienteAtual,
-                    nome: event.target.value,
-                  }))
-                }
-                className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
-                placeholder="Nome do cliente"
-              />
-            </label>
-
-            <label className="flex flex-col gap-2 sm:col-span-2">
-              <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Email
-              </span>
-              <input
-                type="email"
-                required
-                value={cliente.email}
-                onChange={(event) =>
-                  setCliente((clienteAtual) => ({
-                    ...clienteAtual,
-                    email: event.target.value,
-                  }))
-                }
-                className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
-                placeholder="cliente@email.com"
-              />
-            </label>
-
-            <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-                CPF
-              </span>
-              <input
-                type="text"
-                required
-                value={cliente.cpf}
-                onChange={(event) =>
-                  setCliente((clienteAtual) => ({
-                    ...clienteAtual,
-                    cpf: event.target.value,
-                  }))
-                }
-                className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
-                placeholder="000.000.000-00"
-              />
-            </label>
-
-            <label className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Telefone
-              </span>
-              <input
-                type="tel"
-                required
-                value={cliente.telefone}
-                onChange={(event) =>
-                  setCliente((clienteAtual) => ({
-                    ...clienteAtual,
-                    telefone: event.target.value,
-                  }))
-                }
-                className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
-                placeholder="(00) 00000-0000"
-              />
-            </label>
-          </div>
-
-          <div className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] p-4 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex h-10 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-background)]"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-dark)]"
-            >
-              <Check className="h-4 w-4" aria-hidden="true" />
-              Salvar cliente
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        {/* BOTÃO CORRETO COM SPINNER */}
+       <ModalActions
+  confirmIcon={loading ? Check : Check}
+  confirmLabel={loading ? "Salvando..." : "Salvar cliente"}
+  disabled={planoId === 0 || loading}
+  onCancel={onClose}
+/>
+      </form>
+    </ModalShell>
   );
 };

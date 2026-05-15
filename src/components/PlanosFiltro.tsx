@@ -1,73 +1,54 @@
-import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  ClearFiltersButton,
+} from "./ui/ClearFiltersButton";
+import {
+  FilterSelect,
+  type FilterOption,
+} from "./ui/FilterSelect";
+import { SearchInput } from "./ui/SearchInput";
 import type { StatusPlanoFiltro } from "../types/planos";
 
 type PlanosFiltroProps = {
   busca: string;
-  statusPlano: StatusPlanoFiltro;
   onBuscaChange: (busca: string) => void;
-  onStatusPlanoChange: (status: StatusPlanoFiltro) => void;
   onLimparFiltros: () => void;
+  onStatusPlanoChange: (status: StatusPlanoFiltro) => void;
+  statusPlano: StatusPlanoFiltro;
 };
+
+const statusOptions: FilterOption<StatusPlanoFiltro>[] = [
+  { label: "Todos os planos", value: "todos" },
+  { label: "Ativos", value: "ACTIVE" },
+  { label: "Inativos", value: "INACTIVE" },
+  { label: "Arquivados", value: "ARCHIVED" },
+];
 
 export const PlanosFiltro = ({
   busca,
-  statusPlano,
   onBuscaChange,
-  onStatusPlanoChange,
   onLimparFiltros,
+  onStatusPlanoChange,
+  statusPlano,
 }: PlanosFiltroProps) => {
-  const possuiFiltros = busca.length > 0 || statusPlano !== "todos";
+  const possuiFiltros = busca.trim().length > 0 || statusPlano !== "todos";
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="relative min-w-0 sm:w-72">
-        <Search
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-secondary)"
-          aria-hidden="true"
-        />
-        <input
-          type="text"
-          placeholder="Buscar plano..."
-          value={busca}
-          onChange={(event) => onBuscaChange(event.target.value)}
-          className="h-10 w-full rounded-lg border border-(--color-border) bg-(--color-background) pl-9 pr-3 text-sm text-(--color-text-primary) outline-none transition-colors placeholder:text-(--color-text-secondary) focus:border-(--color-primary)"
-        />
-      </div>
+      <SearchInput
+        placeholder="Buscar plano..."
+        value={busca}
+        onChange={(event) => onBuscaChange(event.target.value)}
+      />
 
-      <div className="relative sm:w-48">
-        <SlidersHorizontal
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-secondary)"
-          aria-hidden="true"
-        />
-        <select
-          value={statusPlano}
-          onChange={(event) =>
-            onStatusPlanoChange(event.target.value as StatusPlanoFiltro)
-          }
-          className="h-10 w-full appearance-none rounded-lg border border-(--color-border) bg-(--color-surface) pl-9 pr-9 text-sm font-semibold text-[var(--color-text-primary)] shadow-sm outline-none transition-colors hover:border-(--color-primary-soft) focus:border-(--color-primary)"
-          aria-label="Filtrar por status do plano"
-        >
-          <option value="todos">Todos os planos</option>
-          <option value="ACTIVE">Ativos</option>
-          <option value="INACTIVE">Inativos</option>
-          <option value="ARCHIVED">Arquivados</option>
-          <option value="NULL">Sem status</option>
-        </select>
-        <ChevronDown
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-(--color-text-secondary)"
-          aria-hidden="true"
-        />
-      </div>
+      <FilterSelect
+        ariaLabel="Filtrar por status do plano"
+        value={statusPlano}
+        options={statusOptions}
+        onChange={onStatusPlanoChange}
+      />
 
       {possuiFiltros && (
-        <button
-          type="button"
-          onClick={onLimparFiltros}
-          className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-background)]"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-          Limpar
-        </button>
+        <ClearFiltersButton onClick={onLimparFiltros} />
       )}
     </div>
   );
