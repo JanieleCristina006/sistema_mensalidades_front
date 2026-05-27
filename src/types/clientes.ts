@@ -23,6 +23,7 @@ export type Cliente = {
 export type PlanoAssinatura = {
   id: number;
   nome: string;
+  preco?: number | string;
 };
 
 export type AssinaturaCliente = {
@@ -53,7 +54,9 @@ export type ClienteComStatusAssinatura =
   };
 
 export type NovoCliente =
-  Omit<Cliente, "id" | "criado_em">;
+  Omit<Cliente, "id" | "criado_em" | "status"> & {
+    status?: Cliente["status"];
+  };
 
 export type NovoClienteComPlano =
   NovoCliente & {

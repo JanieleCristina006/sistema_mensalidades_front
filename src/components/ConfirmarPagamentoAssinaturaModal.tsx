@@ -5,6 +5,7 @@ import type {
   ConfirmacaoPagamentoAssinatura,
 } from "../types/assinaturas";
 import type { PaymentMethod } from "../types/pagamentos";
+import { ensureCanMutate } from "../utils/guestAccess";
 import { formatarPrecoPlano } from "../utils/planoFormatters";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -25,9 +26,14 @@ export const ConfirmarPagamentoAssinaturaModal = ({
 }: ConfirmarPagamentoAssinaturaModalProps) => {
   const [metodo, setMetodo] = useState<PaymentMethod>("PIX");
   const [obs, setObs] = useState("");
+  const clienteNome = assinatura.client?.nome ?? "-";
+  const planoPreco = assinatura.plano?.preco ?? 0;
 
   const confirmarPagamento = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!ensureCanMutate()) return;
+
     onConfirmar(assinatura.id, { metodo, obs: obs.trim() });
   };
 
@@ -35,7 +41,7 @@ export const ConfirmarPagamentoAssinaturaModal = ({
     <ModalShell
       title="Confirmar pagamento"
       titleId="confirmar-pagamento-assinatura-title"
-      description={`${assinatura.clienteNome} - ${formatarPrecoPlano(String(assinatura.planoPreco))}`}
+      description={`${clienteNome} - ${formatarPrecoPlano(String(planoPreco))}`}
       icon={CheckCircle2}
       iconTone="success"
       maxWidth="xl"

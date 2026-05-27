@@ -1,25 +1,41 @@
+import type { CSSProperties } from "react";
 import type { PaymentMethod, PaymentStatus } from "../types/pagamentos";
 
 export const pagamentoStatusStyle: Record<
   PaymentStatus,
-  { label: string; className: string }
+  { label: string; style: CSSProperties }
 > = {
   FAILED: {
-    className: "bg-red-500/10 text-red-600 dark:text-red-400",
     label: "Falhou",
+    style: {
+      backgroundColor:
+        "color-mix(in srgb, var(--color-error) 12%, transparent)",
+      color: "var(--color-error)",
+    },
   },
   PAID: {
-    className:
-      "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     label: "Pago",
+    style: {
+      backgroundColor:
+        "color-mix(in srgb, var(--color-success) 12%, transparent)",
+      color: "var(--color-success)",
+    },
   },
   PENDING: {
-    className: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
     label: "Pendente",
+    style: {
+      backgroundColor:
+        "color-mix(in srgb, var(--color-warning) 14%, transparent)",
+      color: "var(--color-warning)",
+    },
   },
   REFUNDED: {
-    className: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400",
     label: "Reembolsado",
+    style: {
+      backgroundColor:
+        "color-mix(in srgb, var(--color-text-secondary) 12%, transparent)",
+      color: "var(--color-text-secondary)",
+    },
   },
 };
 

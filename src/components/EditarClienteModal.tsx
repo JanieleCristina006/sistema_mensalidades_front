@@ -9,6 +9,7 @@ import type {
 } from "../types/clientes";
 
 import { clienteEditSchema } from "../schemas/clienteEditSchema";
+import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -35,6 +36,8 @@ export const EditarClienteModal = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!ensureCanMutate()) return;
 
     const result = clienteEditSchema.safeParse(dadosCliente);
 
@@ -72,7 +75,7 @@ export const EditarClienteModal = ({
       onClose={onClose}
     >
       <form onSubmit={handleSubmit}>
-        <div className="grid max-h-[calc(100vh-12rem)] gap-4 overflow-y-auto p-4 sm:grid-cols-2">
+        <div className="grid gap-4 p-3 sm:grid-cols-2 sm:p-4">
 
           {/* NOME */}
           <label className="flex flex-col gap-2 sm:col-span-2">
@@ -165,6 +168,7 @@ export const EditarClienteModal = ({
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar alterações"}
           disabled={loading}
+          loading={loading}
           onCancel={onClose}
         />
       </form>

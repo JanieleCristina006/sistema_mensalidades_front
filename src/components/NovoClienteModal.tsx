@@ -4,9 +4,10 @@ import { IMaskInput } from "react-imask";
 import { toast } from "react-toastify";
 
 import { clienteSchema } from "../schemas/clienteSchema";
-import { Spinner } from "./Spnnier.tsx";
 
 import type { NovoCliente, PlanoAssinatura } from "../types/clientes";
+import { getAuthToken } from "../utils/authToken";
+import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -43,6 +44,8 @@ export const NovoClienteModal = ({
 
     if (planoId === 0 || loading) return;
 
+    if (!ensureCanMutate()) return;
+
     const result = clienteSchema.safeParse({
       ...cliente,
       planoId,
@@ -57,7 +60,7 @@ export const NovoClienteModal = ({
     setLoading(true);
 
     try {
-      const token = localStorage.getItem("token");
+      const token = getAuthToken();
 
       if (!token) {
         toast.error("Usuário não autenticado");
@@ -110,7 +113,7 @@ export const NovoClienteModal = ({
       onClose={onClose}
     >
       <form onSubmit={salvarCliente}>
-        <div className="grid gap-5 p-5 sm:grid-cols-2">
+        <div className="grid gap-4 p-3 sm:grid-cols-2 sm:p-5">
 
           {/* NOME */}
           <label className="flex flex-col gap-2 sm:col-span-2">
@@ -208,12 +211,13 @@ export const NovoClienteModal = ({
         </div>
 
         {/* BOTÃO CORRETO COM SPINNER */}
-       <ModalActions
-  confirmIcon={loading ? Check : Check}
-  confirmLabel={loading ? "Salvando..." : "Salvar cliente"}
-  disabled={planoId === 0 || loading}
-  onCancel={onClose}
-/>
+        <ModalActions
+          confirmIcon={Check}
+          confirmLabel={loading ? "Salvando..." : "Salvar cliente"}
+          disabled={planoId === 0 || loading}
+          loading={loading}
+          onCancel={onClose}
+        />
       </form>
     </ModalShell>
   );

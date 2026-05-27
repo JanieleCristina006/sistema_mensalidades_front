@@ -10,14 +10,13 @@ export type ClienteAssinatura = {
   id: number;
   nome: string;
   email: string;
-  cpf: string;
-  telefone: string;
+  cpf?: string;
 };
 
 export type PlanoAssinatura = {
   id: number;
   nome: string;
-  preco: number;
+  preco: number | string;
 };
 
 export type Assinatura = {
@@ -39,14 +38,13 @@ export type Assinatura = {
 
   atualizado_em: string;
 
-  cliente: ClienteAssinatura;
+  client: ClienteAssinatura;
 
   plano: PlanoAssinatura;
 };
 
 export type NovaAssinatura = {
-  cliente_id: number;
-  plano_id: number;
+  id_plano: number;
 };
 
 export type ConfirmacaoPagamentoAssinatura = {

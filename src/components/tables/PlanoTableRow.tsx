@@ -1,4 +1,4 @@
-import { Eye, Pencil, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Eye, Pencil, SlidersHorizontal } from "lucide-react";
 import type { Plano } from "../../types/planos";
 import {
   formatarDataPlano,
@@ -7,6 +7,7 @@ import {
 import { getStatusPlanoStyle } from "../../utils/statusPlano";
 import { ActionMenu } from "../ui/ActionMenu";
 import { StatusBadge } from "../ui/StatusBadge";
+import { TruncatedText } from "../ui/TruncatedText";
 
 type PlanoTableRowProps = {
   isMenuOpen: boolean;
@@ -21,7 +22,6 @@ type PlanoTableRowProps = {
 export const PlanoTableRow = ({
   isMenuOpen,
   onEditar,
-  onExcluir,
   onAlterarStatus,
   onToggleMenu,
   onVisualizar,
@@ -31,9 +31,9 @@ export const PlanoTableRow = ({
 
   return (
     <tr className="transition-colors hover:bg-(--color-background)">
-      <td className="px-4 py-3">
+      <td className="px-3 py-3 md:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-primary-soft)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-primary-soft)] sm:h-10 sm:w-10">
             <img
               src={plano.banner}
               alt={plano.nome}
@@ -42,25 +42,27 @@ export const PlanoTableRow = ({
           </div>
 
           <div className="min-w-0">
-            <span className="block truncate font-semibold capitalize text-(--color-text-primary)">
+            <TruncatedText className="block truncate font-semibold capitalize text-(--color-text-primary)">
               {plano.nome}
-            </span>
-            <span className="mt-0.5 block truncate text-xs font-semibold text-(--color-text-secondary) xl:hidden">
+            </TruncatedText>
+            <TruncatedText className="mt-0.5 block truncate text-xs font-semibold text-(--color-text-secondary) xl:hidden">
               {formatarPrecoPlano(plano.preco)}
-            </span>
+            </TruncatedText>
           </div>
         </div>
       </td>
 
       <td className="hidden px-4 py-3 text-sm text-(--color-text-secondary) md:table-cell">
-        <span className="block truncate">{plano.descricao}</span>
+        <TruncatedText className="block truncate">
+          {plano.descricao}
+        </TruncatedText>
       </td>
 
       <td className="hidden px-4 py-3 text-sm font-semibold text-(--color-text-primary) xl:table-cell">
         {formatarPrecoPlano(plano.preco)}
       </td>
 
-      <td className="px-4 py-3">
+      <td className="px-3 py-3 md:px-4">
         <StatusBadge
           label={statusPlano.label}
           style={{
@@ -71,12 +73,12 @@ export const PlanoTableRow = ({
       </td>
 
       <td className="hidden whitespace-nowrap px-4 py-3 text-sm text-(--color-text-secondary) xl:table-cell">
-        <span className="block truncate whitespace-nowrap">
+        <TruncatedText className="block truncate whitespace-nowrap">
           {formatarDataPlano(plano.atualizado_em)}
-        </span>
+        </TruncatedText>
       </td>
 
-      <td className="px-4 py-3 text-right">
+      <td className="px-2 py-3 text-right md:px-4">
         <ActionMenu
           ariaLabel={`Abrir acoes de ${plano.nome}`}
           isOpen={isMenuOpen}
@@ -97,12 +99,7 @@ export const PlanoTableRow = ({
               label: "Alterar status",
               onClick: () => onAlterarStatus(plano),
             },
-            {
-              icon: Trash2,
-              label: "Excluir",
-              onClick: () => onExcluir(plano),
-              tone: "danger",
-            },
+    
           ]}
         />
       </td>

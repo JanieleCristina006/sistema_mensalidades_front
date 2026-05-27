@@ -1,42 +1,165 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 
 import background from "../assets/background.jpg";
-
-import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
-
-import { toast } from "react-toastify";
 import { Spinner } from "../components/Spnnier";
+import { setAuthToken, type AuthUser } from "../utils/authToken";
+
+const API_URL =
+  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+const extrairUsuarioAutenticado = (data: unknown): AuthUser | null => {
+  if (!isObject(data)) {
+    return null;
+  }
+
+  const payload = isObject(data.data) ? data.data : data;
+  const usuario =
+    (isObject(payload.user) && payload.user) ||
+    (isObject(payload.admin) && payload.admin) ||
+    (isObject(payload.administrador) && payload.administrador) ||
+    null;
+
+  if (usuario) {
+    return usuario as AuthUser;
+  }
+
+  if (payload.id || payload.email || payload.nome || payload.name) {
+    return payload as AuthUser;
+  }
+
+  return null;
+};
+
+const extrairAdmins = (data: unknown) => {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (!isObject(data)) {
+    return [];
+  }
+
+  if (Array.isArray(data.data)) {
+    return data.data;
+  }
+
+  if (Array.isArray(data.admins)) {
+    return data.admins;
+  }
+
+  if (Array.isArray(data.administradores)) {
+    return data.administradores;
+  }
+
+  return [];
+};
+
+const buscarAdminLogado = async (
+  token: string,
+  emailAdmin: string,
+): Promise<AuthUser | null> => {
+  try {
+    const response = await fetch(`${API_URL}/admins`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = await response.json();
+    const emailNormalizado = emailAdmin.trim().toLowerCase();
+    const admin = extrairAdmins(data).find(
+      (item) =>
+        isObject(item) &&
+        String(item.email ?? "").trim().toLowerCase() === emailNormalizado,
+    );
+
+    return isObject(admin) ? (admin as AuthUser) : null;
+  } catch (error) {
+    console.error("Erro ao buscar administrador logado:", error);
+    return null;
+  }
+};
 
 export const Login = () => {
   const [mostrarSenha, setMostrarSenha] = useState(false);
-
   const [email, setEmail] = useState("");
-
   const [senha, setSenha] = useState("");
-
-  const [loading,setLoading] = useState(false)
-
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const fazerLogin = async (event: FormEvent<HTMLFormElement>) => {
+  const entrarComoVisitante = async () => {
+    if (loading) return;
 
-    event.preventDefault();
     setLoading(true);
-    console.log({ email, senha });
 
     try {
-      const API =
-        "https://sistemamensalidades.vps8317.panel.icontainer.cloud/admins/login";
+      const response = await fetch(`${API_URL}/auth/guest`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
-      const response = await fetch(API, {
+      const data = await response.json();
+
+      if (!response.ok) {
+        toast.error(data.message || "Erro ao entrar como visitante");
+        return;
+      }
+
+      const token = data?.data?.token;
+      const user = extrairUsuarioAutenticado(data);
+
+      if (!token) {
+        toast.error("Token invalido");
+        return;
+      }
+
+      setAuthToken(token, user);
+      toast.success(data.message || "Modo visitante ativado.");
+      navigate("/dashboard");
+    } catch (error) {
+      console.error("Erro:", error);
+      toast.error("Erro inesperado ao entrar como visitante");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fazerLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (loading) return;
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/admins/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: email,
-          senha: senha,
+          email,
+          senha,
         }),
       });
 
@@ -48,103 +171,95 @@ export const Login = () => {
       }
 
       const token = data?.data?.token;
+      const user = extrairUsuarioAutenticado(data);
 
       if (!token) {
-        toast.error("Token inválido");
+        toast.error("Token invalido");
         return;
       }
 
-      localStorage.setItem("token", token);
+      const adminLogado = await buscarAdminLogado(token, user?.email ?? email);
+
+      setAuthToken(token, adminLogado ?? user ?? { email, role: "ADMIN" });
       toast.success("Login efetuado com sucesso!");
       navigate("/dashboard");
     } catch (error) {
       console.error("Erro:", error);
-    }finally{
-      setLoading(false)
+      toast.error("Erro inesperado ao fazer login.");
+    } finally {
+      setLoading(false);
     }
   };
 
   if (loading) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/20 backdrop-blur-[2px]">
-      <div className="rounded-3xl border border-(--color-border) bg-(--color-surface) p-8 shadow-2xl">
+    return (
+      <section className="flex h-dvh items-center justify-center bg-(--color-background)">
         <Spinner />
-      </div>
-    </div>
-  );
-}
-
+      </section>
+    );
+  }
 
   return (
-    <section className="relative flex min-h-screen overflow-hidden bg-(--color-background)">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-[-10%] top-[-10%] h-72 w-72 rounded-full bg-(--color-primary)/10 blur-3xl" />
-
-        <div className="absolute bottom-[-10%] right-[-10%] h-96 w-96 rounded-full bg-(--color-info)/10 blur-3xl" />
-      </div>
-
-      <div className="relative hidden flex-1 overflow-hidden lg:flex">
+    <section className="grid h-dvh overflow-hidden bg-(--color-background) lg:grid-cols-[minmax(0,0.9fr)_minmax(420px,1fr)]">
+      <div className="relative hidden min-h-0 overflow-hidden lg:block">
         <img
           src={background}
-          alt="Background"
+          alt="Mensalidades"
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-linear-to-br from-(--color-sidebar-start)/95 via-(--color-sidebar-start)/80 to-(--color-primary)/70" />
+        <div className="absolute inset-0 bg-[rgba(9,17,32,0.68)]" />
 
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,0.18),transparent_35%)]" />
-
-        <div className="relative z-10 flex flex-1 flex-col justify-between p-12">
-          <div>
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl border border-white/10 bg-white/10 backdrop-blur-xl">
-              <ShieldCheck className="h-8 w-8 text-white" />
+        <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-12">
+          <div className="flex items-center gap-3 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/15">
+              <ShieldCheck className="h-6 w-6" />
             </div>
 
-            <h1 className="mt-10 max-w-xl text-5xl font-extrabold leading-tight text-white">
-              Gerencie mensalidades com mais controle e praticidade
-            </h1>
-
-            <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-200">
-              Plataforma moderna para gerenciar pagamentos, assinaturas,
-              clientes e cobranças em um único painel.
-            </p>
+            <span className="text-base font-semibold">Mensalidades</span>
           </div>
 
-          <div className="max-w-xl rounded-3xl border border-white/10 bg-white/10 p-6 backdrop-blur-xl">
-            <p className="text-sm leading-7 text-slate-100">
-              “Automatize cobranças, acompanhe pagamentos em tempo real e tenha
-              uma visão completa do seu negócio.”
+          <div className="max-w-md">
+            <h1 className="text-3xl font-bold leading-tight text-white xl:text-4xl">
+              Controle mensalidades, clientes e pagamentos em um so lugar.
+            </h1>
+
+            <p className="mt-4 text-sm leading-6 text-slate-200 xl:text-base">
+              Um painel direto para acompanhar a operacao do dia a dia.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center px-6 py-10 lg:px-16">
-        <div className="w-full max-w-md">
-          <div className="mb-10 flex items-center justify-center lg:hidden">
-            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-(--color-primary-soft)">
-              <ShieldCheck className="h-8 w-8 text-(--color-primary)" />
+      <div className="flex min-h-0 items-center justify-center overflow-y-auto px-5 py-6 sm:px-6 lg:px-12">
+        <div className="w-full max-w-sm">
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-(--color-primary-soft)">
+              <ShieldCheck className="h-6 w-6 text-(--color-primary)" />
             </div>
+
+            <span className="text-base font-semibold text-(--color-text-primary)">
+              Mensalidades
+            </span>
           </div>
 
           <div>
-            <span className="text-sm font-semibold uppercase tracking-[0.2em] text-(--color-primary)">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-(--color-primary)">
               Painel administrativo
             </span>
 
-            <h2 className="mt-4 text-5xl font-extrabold leading-tight text-(--color-text-primary)">
-              Bem-vindo de volta
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-(--color-text-primary)">
+              Entrar
             </h2>
 
-            <p className="mt-4 text-base leading-7 text-(--color-text-secondary)">
-              Entre com sua conta para acessar o painel de gerenciamento
-              financeiro.
+            <p className="mt-2 text-sm leading-6 text-(--color-text-secondary)">
+              Acesse sua conta para continuar.
             </p>
           </div>
 
-          <form onSubmit={fazerLogin} className="mt-10 space-y-6">
+          <form onSubmit={fazerLogin} className="mt-8 space-y-5">
             <div>
-              <label className="mb-3 block text-sm font-medium text-(--color-text-primary)">
+              <label className="mb-2 block text-sm font-medium text-(--color-text-primary)">
                 Email
               </label>
 
@@ -157,13 +272,13 @@ export const Login = () => {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="admin@email.com"
-                  className="h-14 w-full rounded-2xl border border-(--color-border) bg-(--color-surface) pl-12 pr-4 text-(--color-text-primary) outline-none transition-all placeholder:text-(--color-text-secondary) focus:border-(--color-primary) focus:ring-4 focus:ring-(--color-ring)"
+                  className="h-12 w-full rounded-xl border border-(--color-border) bg-(--color-surface) pl-12 pr-4 text-(--color-text-primary) outline-none transition-all placeholder:text-(--color-text-secondary) focus:border-(--color-primary) focus:ring-4 focus:ring-(--color-ring)"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-3 block text-sm font-medium text-(--color-text-primary)">
+              <label className="mb-2 block text-sm font-medium text-(--color-text-primary)">
                 Senha
               </label>
 
@@ -175,47 +290,50 @@ export const Login = () => {
                   required
                   value={senha}
                   onChange={(event) => setSenha(event.target.value)}
-                  placeholder="••••••••"
-                  className="h-14 w-full rounded-2xl border border-(--color-border) bg-(--color-surface) pl-12 pr-12 text-(--color-text-primary) outline-none transition-all placeholder:text-(--color-text-secondary) focus:border-(--color-primary) focus:ring-4 focus:ring-(--color-ring)"
+                  placeholder="********"
+                  className="h-12 w-full rounded-xl border border-(--color-border) bg-(--color-surface) pl-12 pr-12 text-(--color-text-primary) outline-none transition-all placeholder:text-(--color-text-secondary) focus:border-(--color-primary) focus:ring-4 focus:ring-(--color-ring)"
                 />
 
                 <button
                   type="button"
-                  onClick={() => setMostrarSenha(!mostrarSenha)}
+                  aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                  title={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => setMostrarSenha((value) => !value)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-(--color-text-secondary) transition-colors hover:text-(--color-text-primary)"
                 >
                   {mostrarSenha ? (
-                    <EyeOff className="h-5 w-5" />
+                    <EyeOff className="h-5 w-5" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-5 w-5" />
+                    <Eye className="h-5 w-5" aria-hidden="true" />
                   )}
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2 text-(--color-text-secondary)">
-                <input
-                  type="checkbox"
-                  className="rounded border-(--color-border)"
-                />
-                Lembrar de mim
-              </label>
-
+            <div className="flex justify-end">
               <button
                 type="button"
-                className="font-medium text-(--color-primary) transition hover:text-(--color-primary-dark)"
+                onClick={() => navigate("/recuperar-senha")}
+                className="text-sm font-medium text-(--color-primary) transition hover:text-(--color-primary-dark)"
               >
                 Esqueceu a senha?
               </button>
-
             </div>
 
             <button
               type="submit"
-              className="h-14 w-full rounded-2xl bg-(--color-primary) text-sm font-bold text-white shadow-(--color-ring) transition-all hover:-translate-y-px hover:bg-(--color-primary-dark) active:translate-y-0"
+              className="h-12 w-full rounded-xl bg-(--color-primary) text-sm font-bold text-white shadow-(--color-ring) transition-all hover:-translate-y-px hover:bg-(--color-primary-dark) active:translate-y-0"
             >
               Entrar no sistema
+            </button>
+
+            <button
+              type="button"
+              onClick={entrarComoVisitante}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-(--color-border) bg-transparent text-sm font-semibold text-(--color-text-secondary) transition-colors hover:border-(--color-primary) hover:text-(--color-primary)"
+            >
+              <UserRound className="h-5 w-5" aria-hidden="true" />
+              Entrar como visitante
             </button>
           </form>
         </div>

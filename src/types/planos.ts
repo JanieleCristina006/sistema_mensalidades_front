@@ -13,4 +13,6 @@ export type Plano = {
   status: StatusPlano | null;
 };
 
-export type NovoPlano = Omit<Plano, "id" | "criado_em" | "atualizado_em">;
+export type NovoPlano = Omit<Plano, "id" | "criado_em" | "atualizado_em" | "banner"> & {
+  banner?: string | File;
+};

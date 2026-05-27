@@ -4,13 +4,14 @@ import {
   UserCheck,
   UserX,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import type { ClienteComStatusAssinatura } from "../../types/clientes";
 
 import { ActionMenu } from "../ui/ActionMenu";
 import { AvatarInitials } from "../ui/AvatarInitials";
+import { TruncatedText } from "../ui/TruncatedText";
 
-/* ---------------- helpers ---------------- */
 
 const formatCPF = (cpf: string) =>
   cpf
@@ -28,27 +29,32 @@ const formatPhone = (phone: string) =>
       "($1) $2-$3"
     );
 
-const truncateEmail = (
-  email: string
-) =>
-  email.length > 28
-    ? email.slice(0, 28) + "..."
-    : email;
-
 /* ---------------- status UI ---------------- */
 
 const getStatusStyle = (
   status: string
-) => {
+): CSSProperties => {
   switch (status) {
     case "ACTIVE":
-      return "bg-green-100 text-green-700";
+      return {
+        backgroundColor:
+          "color-mix(in srgb, var(--color-success) 12%, transparent)",
+        color: "var(--color-success)",
+      };
 
     case "INACTIVE":
-      return "bg-red-100 text-red-700";
+      return {
+        backgroundColor:
+          "color-mix(in srgb, var(--color-error) 12%, transparent)",
+        color: "var(--color-error)",
+      };
 
     default:
-      return "bg-gray-100 text-gray-600";
+      return {
+        backgroundColor:
+          "color-mix(in srgb, var(--color-text-secondary) 12%, transparent)",
+        color: "var(--color-text-secondary)",
+      };
   }
 };
 
@@ -102,31 +108,29 @@ export const ClienteTableRow = ({
     <tr className="transition-colors hover:bg-(--color-background)/60">
 
       {/* CLIENTE */}
-      <td className="px-4 py-3">
+      <td className="px-3 py-3 md:px-4">
         <div className="flex items-center gap-3">
           <AvatarInitials
             name={cliente.nome}
           />
 
-          <div className="flex flex-col">
-            <span className="max-w-45 truncate font-semibold text-(--color-text-primary)">
+          <div className="flex min-w-0 flex-col">
+            <TruncatedText className="block max-w-[9rem] truncate font-semibold text-(--color-text-primary) sm:max-w-45">
               {cliente.nome}
-            </span>
+            </TruncatedText>
 
-            <span className="text-xs text-(--color-text-secondary) md:hidden">
-              {truncateEmail(
-                cliente.email
-              )}
-            </span>
+            <TruncatedText className="block max-w-[9rem] truncate text-xs text-(--color-text-secondary) sm:max-w-45 md:hidden">
+              {cliente.email}
+            </TruncatedText>
           </div>
         </div>
       </td>
 
       {/* EMAIL */}
       <td className="hidden px-4 py-3 text-sm text-(--color-text-secondary) md:table-cell">
-        <span className="block max-w-55 truncate">
+        <TruncatedText className="block max-w-55 truncate">
           {cliente.email}
-        </span>
+        </TruncatedText>
       </td>
 
       {/* CPF */}
@@ -144,9 +148,10 @@ export const ClienteTableRow = ({
       {/* STATUS */}
       <td className="hidden px-4 py-3 md:table-cell">
         <span
-          className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold ${getStatusStyle(
+          className="inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold"
+          style={getStatusStyle(
             cliente.status
-          )}`}
+          )}
         >
           {getStatusLabel(
             cliente.status
@@ -155,7 +160,7 @@ export const ClienteTableRow = ({
       </td>
 
       {/* AÇÕES */}
-      <td className="px-4 py-3 text-right">
+      <td className="px-2 py-3 text-right md:px-4">
         <ActionMenu
           ariaLabel={`Abrir ações de ${cliente.nome}`}
           isOpen={isMenuOpen}

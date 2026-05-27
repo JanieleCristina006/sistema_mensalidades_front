@@ -15,24 +15,27 @@ export const VisualizarAssinaturaModal = ({
   onClose,
 }: VisualizarAssinaturaModalProps) => {
   const status = getStatusAssinaturaStyle(assinatura.status);
+  const clienteNome = assinatura.client?.nome ?? "-";
+  const planoNome = assinatura.plano?.nome ?? "-";
+  const planoPreco = assinatura.plano?.preco ?? 0;
 
   return (
     <ModalShell
       title="Visualizar assinatura"
       titleId="visualizar-assinatura-title"
-      description={`${assinatura.clienteNome} - ${assinatura.planoNome}`}
+      description={`${clienteNome} - ${planoNome}`}
       icon={CreditCard}
       onClose={onClose}
     >
-      <div className="space-y-4 p-4">
-        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+      <div className="space-y-4 p-3 sm:p-4">
+        <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 sm:p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+            <div className="min-w-0">
               <p className="font-semibold text-[var(--color-text-primary)]">
-                {assinatura.clienteNome}
+                {clienteNome}
               </p>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                {assinatura.planoNome} - {formatarPrecoPlano(String(assinatura.planoPreco))}
+              <p className="mt-1 break-words text-sm text-[var(--color-text-secondary)]">
+                {planoNome} - {formatarPrecoPlano(String(planoPreco))}
               </p>
             </div>
 
@@ -48,7 +51,7 @@ export const VisualizarAssinaturaModal = ({
 
         <dl className="grid gap-3 sm:grid-cols-2">
           <InfoItem label="ID da assinatura" value={`#${assinatura.id}`} />
-          <InfoItem label="ID do cliente" value={`#${assinatura.cliente_id}`} />
+          <InfoItem label="ID do cliente" value={`#${assinatura.client_id}`} />
           <InfoItem label="ID do plano" value={`#${assinatura.plano_id}`} />
           <InfoItem label="Inicio" value={formatarDataPlano(assinatura.data_inicio)} />
           <InfoItem
@@ -75,11 +78,11 @@ export const VisualizarAssinaturaModal = ({
         </dl>
       </div>
 
-      <div className="flex justify-end border-t border-[var(--color-border)] p-4">
+      <div className="flex justify-end border-t border-[var(--color-border)] p-3 sm:p-4">
         <button
           type="button"
           onClick={onClose}
-          className="flex h-10 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-background)]"
+          className="flex h-10 w-full items-center justify-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-background)] sm:w-auto"
         >
           Fechar
         </button>
@@ -94,12 +97,12 @@ type InfoItemProps = {
 };
 
 const InfoItem = ({ label, value }: InfoItemProps) => (
-  <div className="rounded-lg border border-[var(--color-border)] p-3">
+  <div className="min-w-0 rounded-lg border border-[var(--color-border)] p-3">
     <dt className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
       <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
       {label}
     </dt>
-    <dd className="mt-1 text-sm font-semibold text-[var(--color-text-primary)]">
+    <dd className="mt-1 break-words text-sm font-semibold text-[var(--color-text-primary)]">
       {value}
     </dd>
   </div>

@@ -9,6 +9,8 @@ import {
 import { toast } from "react-toastify";
 
 import type { ClienteComStatusAssinatura } from "../types/clientes";
+import { getAuthToken } from "../utils/authToken";
+import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -47,13 +49,12 @@ export const AlterarStatusClienteModal = ({
     async () => {
       if (loading) return;
 
+      if (!ensureCanMutate()) return;
+
       try {
         setLoading(true);
 
-        const token =
-          localStorage.getItem(
-            "token"
-          );
+        const token = getAuthToken();
 
         if (!token) {
           toast.error(
@@ -150,13 +151,13 @@ export const AlterarStatusClienteModal = ({
         </div>
 
         {clienteAtivo ? (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
-            <p className="text-sm font-medium text-red-700">
+          <div className="mt-4 rounded-xl border border-[color-mix(in_srgb,var(--color-error)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-error)_8%,transparent)] p-4">
+            <p className="text-sm font-medium text-[var(--color-error)]">
               Este cliente será marcado
               como inativo.
             </p>
 
-            <p className="mt-2 text-sm text-red-600">
+            <p className="mt-2 text-sm text-[var(--color-error)]">
               Os dados continuarão
               salvos no sistema, porém
               o cliente poderá deixar
@@ -166,13 +167,13 @@ export const AlterarStatusClienteModal = ({
             </p>
           </div>
         ) : (
-          <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4">
-            <p className="text-sm font-medium text-green-700">
+          <div className="mt-4 rounded-xl border border-[color-mix(in_srgb,var(--color-success)_24%,transparent)] bg-[color-mix(in_srgb,var(--color-success)_8%,transparent)] p-4">
+            <p className="text-sm font-medium text-[var(--color-success)]">
               Este cliente será marcado
               como ativo novamente.
             </p>
 
-            <p className="mt-2 text-sm text-green-600">
+            <p className="mt-2 text-sm text-[var(--color-success)]">
               O cliente voltará a
               aparecer normalmente nas
               listagens e poderá
@@ -206,6 +207,7 @@ export const AlterarStatusClienteModal = ({
         }
         confirmType="button"
         disabled={loading}
+        loading={loading}
         onCancel={onClose}
         onConfirm={
           handleAlterarStatus

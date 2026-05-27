@@ -13,10 +13,10 @@ export const StatusBadge = ({
 }: StatusBadgeProps) => {
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}
+      className={`inline-flex max-w-full items-center overflow-hidden rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}
       style={style}
     >
-      {label}
+      <span className="truncate whitespace-nowrap">{label}</span>
     </span>
   );
 };

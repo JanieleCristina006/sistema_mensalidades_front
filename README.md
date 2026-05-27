@@ -1,73 +1,147 @@
-# React + TypeScript + Vite
+# Mensalidades
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Painel administrativo para gerenciamento de mensalidades, clientes, planos,
+assinaturas, pagamentos e administradores. O projeto foi construido com React,
+TypeScript, Vite e Tailwind CSS.
 
-Currently, two official plugins are available:
+## Visao Geral
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+O sistema centraliza a operacao de cobrancas recorrentes em uma interface web.
+Ele permite acompanhar metricas no dashboard, consultar registros, filtrar
+listas, cadastrar novos itens, editar dados e executar acoes administrativas
+relacionadas a clientes, planos, assinaturas e pagamentos.
 
-## React Compiler
+## Funcionalidades
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Login de administradores e acesso como visitante.
+- Recuperacao e redefinicao de senha.
+- Dashboard com indicadores de clientes, assinaturas, pagamentos e receita.
+- Grafico de receita mensal com ApexCharts.
+- Cadastro, edicao, visualizacao, filtros e paginacao de clientes.
+- Cadastro, edicao, visualizacao e alteracao de status de planos.
+- Gestao de assinaturas e confirmacao de pagamentos.
+- Listagem e acompanhamento de pagamentos por status.
+- Gestao de administradores.
+- Tema claro/escuro com persistencia no navegador.
+- Notificacoes com React Toastify.
 
-## Expanding the ESLint configuration
+## Tecnologias
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS 4
+- React Router DOM
+- React Hook Form
+- Zod
+- ApexCharts / React ApexCharts
+- Lucide React
+- React Toastify
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Requisitos
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Node.js em uma versao LTS recente
+- npm
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Como Executar
+
+Instale as dependencias:
+
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Inicie o ambiente de desenvolvimento:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npm run dev
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Depois, acesse a URL exibida pelo Vite no terminal, normalmente:
+
+```text
+http://localhost:5173
+```
+
+## Scripts Disponiveis
+
+```bash
+npm run dev
+```
+
+Executa o projeto em modo de desenvolvimento com hot reload.
+
+```bash
+npm run build
+```
+
+Compila o TypeScript e gera a versao de producao na pasta `dist`.
+
+```bash
+npm run preview
+```
+
+Serve localmente a build de producao gerada pelo Vite.
+
+```bash
+npm run lint
+```
+
+Executa o ESLint no projeto.
+
+## Rotas
+
+| Rota | Descricao |
+| --- | --- |
+| `/` | Login |
+| `/recuperar-senha` | Recuperacao de senha |
+| `/redefinir-senha` | Redefinicao de senha |
+| `/dashboard` | Indicadores e grafico de receita |
+| `/clientes` | Gestao de clientes |
+| `/planos` | Gestao de planos |
+| `/assinaturas` | Gestao de assinaturas |
+| `/pagamentos` | Gestao de pagamentos |
+| `/administradores` | Gestao de administradores |
+
+## Estrutura do Projeto
+
+```text
+src/
+  assets/        Imagens e arquivos estaticos usados pela interface
+  components/    Componentes reutilizaveis, modais, tabelas e elementos de UI
+  context/       Contextos globais, como tema claro/escuro
+  data/          Dados auxiliares locais
+  hooks/         Hooks reutilizaveis
+  layout/        Layout principal da area autenticada
+  pages/         Paginas da aplicacao
+  routes/        Configuracao de rotas
+  schemas/       Validacoes com Zod
+  types/         Tipagens compartilhadas
+  utils/         Utilitarios de status, formatacao e autenticacao
+```
+
+## API
+
+O frontend consome a API:
+
+```text
+https://sistemamensalidades.vps8317.panel.icontainer.cloud
+```
+
+Os tokens de autenticacao sao armazenados em `sessionStorage` e `localStorage`
+pelas funcoes de `src/utils/authToken.ts`. As chamadas protegidas enviam o
+token no header `Authorization: Bearer <token>`.
+
+## Build
+
+Para gerar os arquivos finais:
+
+```bash
+npm run build
+```
+
+A saida sera criada em:
+
+```text
+dist/
 ```

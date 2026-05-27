@@ -1,37 +1,89 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Check, Pencil } from "lucide-react";
-import { PlanoFormFields } from "./forms/PlanoFormFields";
-import type { NovoPlano, Plano } from "../types/planos";
+
+import {
+  PlanoFormFields,
+  type PlanoFormValues,
+} from "./forms/PlanoFormFields";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
 
+import type { Plano } from "../types/planos";
+import { ensureCanMutate } from "../utils/guestAccess";
+
 type EditarPlanoModalProps = {
   onClose: () => void;
-  onSalvar: (planoId: number, plano: NovoPlano) => void;
   plano: Plano;
+  onSalvar: (planoId: number, formData: FormData) => Promise<Plano | void>;
 };
 
 export const EditarPlanoModal = ({
   onClose,
-  onSalvar,
   plano,
+  onSalvar,
 }: EditarPlanoModalProps) => {
-  const [dadosPlano, setDadosPlano] = useState<NovoPlano>({
-    descricao: plano.descricao,
-    nome: plano.nome,
-    preco: plano.preco,
-    status: plano.status,
+  const [carregando, setCarregando] = useState(false);
+
+  const [dadosPlano, setDadosPlano] = useState<PlanoFormValues>({
+    nome: "",
+    descricao: "",
+    preco: "",
+    status: null,
+    banner: null,
+    bannerPreview: "",
   });
 
-  const salvarPlano = (event: FormEvent<HTMLFormElement>) => {
+  // 🔥 garante sync quando abrir modal
+  useEffect(() => {
+    setDadosPlano({
+      nome: plano.nome ?? "",
+      descricao: plano.descricao ?? "",
+      preco: String(plano.preco ?? ""),
+      status: plano.status ?? null,
+      banner: null,
+      bannerPreview: plano.banner ?? "",
+    });
+  }, [plano]);
+
+  const salvarPlano = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    onSalvar(plano.id, {
-      descricao: dadosPlano.descricao.trim(),
-      nome: dadosPlano.nome.trim(),
-      preco: dadosPlano.preco.trim(),
-      status: dadosPlano.status,
-    });
+    if (!ensureCanMutate()) return;
+
+    try {
+      setCarregando(true);
+
+      const formData = new FormData();
+
+      formData.append("nome", dadosPlano.nome.trim());
+      formData.append("descricao", dadosPlano.descricao.trim());
+      formData.append("preco", dadosPlano.preco.trim());
+
+      if (dadosPlano.status) {
+        formData.append("status", dadosPlano.status);
+      }
+
+      if (dadosPlano.banner) {
+        formData.append("banner", dadosPlano.banner);
+      }
+
+      // 🔥 espera retorno atualizado do backend
+      const atualizado = await onSalvar(plano.id, formData);
+
+      // opcional: se quiser atualizar UI imediatamente
+      if (atualizado && typeof atualizado === "object") {
+        setDadosPlano((prev) => ({
+          ...prev,
+          bannerPreview: (atualizado as Plano).banner ?? prev.bannerPreview,
+        }));
+      }
+
+      onClose();
+    } catch (error) {
+      console.error("Erro ao editar plano:", error);
+    } finally {
+      setCarregando(false);
+    }
   };
 
   return (
@@ -42,15 +94,14 @@ export const EditarPlanoModal = ({
       icon={Pencil}
       onClose={onClose}
     >
-      <form onSubmit={salvarPlano}>
-        <PlanoFormFields
-          plano={dadosPlano}
-          setPlano={setDadosPlano}
-        />
+      <form onSubmit={salvarPlano} className="space-y-6">
+        <PlanoFormFields plano={dadosPlano} setPlano={setDadosPlano} />
 
         <ModalActions
           confirmIcon={Check}
-          confirmLabel="Salvar alteracoes"
+          confirmLabel={carregando ? "Salvando..." : "Salvar alterações"}
+          disabled={carregando}
+          loading={carregando}
           onCancel={onClose}
         />
       </form>

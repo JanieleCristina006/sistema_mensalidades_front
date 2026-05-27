@@ -3,24 +3,25 @@ import {
   CalendarDays,
   CheckCircle2,
   FilePlus,
-  Plus,
   User,
   Phone,
   Mail,
   CreditCard,
 } from "lucide-react";
 
-import type { ClienteComStatusAssinatura } from "../types/clientes";
+import type {
+  AssinaturaCliente,
+  ClienteComStatusAssinatura,
+} from "../types/clientes";
 import { getStatusAssinaturaStyle } from "../utils/statusAssinatura";
 
 import { ModalShell } from "./ui/ModalShell";
-import { PrimaryButton } from "./ui/PrimaryButton";
 import { StatusBadge } from "./ui/StatusBadge";
 
 type VisualizarClienteModalProps = {
   cliente: ClienteComStatusAssinatura;
   onClose: () => void;
-  onNovaAssinatura?: (cliente: ClienteComStatusAssinatura) => void;
+  onVisualizarAssinatura?: (assinatura: AssinaturaCliente) => void;
 };
 
 /* ---------------- helpers ---------------- */
@@ -39,7 +40,7 @@ const formatDate = (date?: string) =>
 export const VisualizarClienteModal = ({
   cliente,
   onClose,
-  onNovaAssinatura,
+  onVisualizarAssinatura,
 }: VisualizarClienteModalProps) => {
   return (
     <ModalShell
@@ -49,7 +50,7 @@ export const VisualizarClienteModal = ({
       icon={User}
       onClose={onClose}
     >
-      <div className="space-y-6 p-5">
+      <div className="space-y-4 p-3 sm:space-y-6 sm:p-5">
 
         {/* DADOS */}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -74,18 +75,20 @@ export const VisualizarClienteModal = ({
                 const status = getStatusAssinaturaStyle(assinatura.status);
 
                 return (
-                  <div
+                  <button
                     key={assinatura.id}
-                    className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4 transition hover:border-[var(--color-primary-soft)] hover:shadow-lg"
+                    type="button"
+                    onClick={() => onVisualizarAssinatura?.(assinatura)}
+                    className="group w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-left transition hover:border-[var(--color-primary-soft)] hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] sm:p-4"
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
 
-                      <div className="flex gap-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)]/20">
-                          <CheckCircle2 className="h-6 w-6 text-[var(--color-primary)]" />
+                      <div className="flex min-w-0 gap-3 sm:gap-4">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)]/20 sm:h-12 sm:w-12">
+                          <CheckCircle2 className="h-5 w-5 text-[var(--color-primary)] sm:h-6 sm:w-6" />
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="min-w-0 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                               {assinatura.plano.nome}
@@ -113,9 +116,9 @@ export const VisualizarClienteModal = ({
                         </div>
                       </div>
 
-                      <ArrowRight className="h-5 w-5 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)]" />
+                      <ArrowRight className="h-5 w-5 shrink-0 text-[var(--color-text-secondary)] group-hover:text-[var(--color-primary)]" />
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -133,22 +136,16 @@ export const VisualizarClienteModal = ({
         </div>
       </div>
 
-      {/* FOOTER */}
-      {/* <div className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] p-4 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-[var(--color-border)] p-3 sm:flex-row sm:justify-end sm:p-4">
         <button
           type="button"
           onClick={onClose}
-          className="flex h-10 items-center justify-center rounded-xl border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-background)]"
+          className="flex h-10 w-full items-center justify-center rounded-xl border border-[var(--color-border)] px-4 text-sm font-semibold text-[var(--color-text-primary)] transition hover:bg-[var(--color-background)] sm:w-auto"
         >
           Fechar
         </button>
 
-        {onNovaAssinatura && (
-          <PrimaryButton icon={Plus} onClick={() => onNovaAssinatura(cliente)}>
-            Nova assinatura
-          </PrimaryButton>
-        )}
-      </div> */}
+      </div>
     </ModalShell>
   );
 };
@@ -161,13 +158,13 @@ type ClienteInfoProps = {
 };
 
 const ClienteInfo = ({ icon: Icon, label, value }: ClienteInfoProps) => (
-  <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+  <div className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-3 sm:p-4">
     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
       <Icon className="h-3.5 w-3.5" />
       {label}
     </div>
 
-    <p className="mt-2 text-sm font-medium text-[var(--color-text-primary)]">
+    <p className="mt-2 break-words text-sm font-medium text-[var(--color-text-primary)]">
       {value || "-"}
     </p>
   </div>

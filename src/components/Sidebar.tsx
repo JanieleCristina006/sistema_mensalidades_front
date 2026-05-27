@@ -11,7 +11,10 @@ import {
   LogOut,
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { clearAuthToken } from "../utils/authToken";
+import { Tooltip } from "./ui/Tooltip";
 
 type SidebarProps = {
   isOpen: boolean;
@@ -22,6 +25,14 @@ export const Sidebar = ({
   isOpen,
   onToggle,
 }: SidebarProps) => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    clearAuthToken();
+    toast.success("Sessao encerrada com sucesso.");
+    navigate("/", { replace: true });
+  };
+
   const menuItems = [
     {
       path: "/dashboard",
@@ -57,8 +68,8 @@ export const Sidebar = ({
 
   return (
     <aside
-      className={`flex flex-col justify-between min-h-screen shrink-0 bg-[linear-gradient(180deg,var(--color-sidebar-start)_0%,var(--color-sidebar-end)_100%)] text-white transition-[width] duration-300 ${
-        isOpen ? "w-64" : "w-16"
+      className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col justify-between overflow-hidden bg-[linear-gradient(180deg,var(--color-sidebar-start)_0%,var(--color-sidebar-end)_100%)] text-white shadow-2xl transition-[transform,width] duration-300 md:static md:z-auto md:h-screen md:translate-x-0 md:shadow-none ${
+        isOpen ? "translate-x-0 md:w-64" : "-translate-x-full md:w-16"
       }`}
     >
       {/* HEADER */}
@@ -82,21 +93,27 @@ export const Sidebar = ({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={onToggle}
-            className={`h-9 w-9 rounded-lg flex items-center justify-center ${
-              isOpen
-                ? "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
-                : "bg-white/15 text-white hover:bg-white/20"
-            }`}
+          <Tooltip
+            content={isOpen ? "Recolher menu" : "Expandir menu"}
+            side={isOpen ? "bottom" : "right"}
           >
-            {isOpen ? (
-              <PanelLeftClose className="h-5 w-5" />
-            ) : (
-              <PanelLeftOpen className="h-5 w-5" />
-            )}
-          </button>
+            <button
+              type="button"
+              aria-label={isOpen ? "Recolher menu" : "Expandir menu"}
+              onClick={onToggle}
+              className={`h-9 w-9 rounded-lg flex items-center justify-center ${
+                isOpen
+                  ? "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
+                  : "bg-white/15 text-white hover:bg-white/20"
+              }`}
+            >
+              {isOpen ? (
+                <PanelLeftClose className="h-5 w-5" />
+              ) : (
+                <PanelLeftOpen className="h-5 w-5" />
+              )}
+            </button>
+          </Tooltip>
         </header>
 
         {/* MENU */}
@@ -105,75 +122,64 @@ export const Sidebar = ({
             const Icon = item.icon;
 
             return (
-              <NavLink
+              <Tooltip
                 key={item.path}
-                to={item.path}
-                title={!isOpen ? item.label : ""}
-                className={({ isActive }) =>
-                  `flex w-full items-center gap-3 p-2 rounded-lg text-left transition-colors ${
-                    isActive
-                      ? "bg-(--color-sidebar-active) text-white shadow-sm"
-                      : "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
-                  }`
-                }
+                content={item.label}
+                side="right"
+                disabled={isOpen}
               >
-                <Icon className="h-5 w-5 shrink-0" />
-
-                <span
-                  className={`whitespace-nowrap transition-all ${
-                    isOpen ? "opacity-100" : "opacity-0 w-0 overflow-hidden"
-                  }`}
+                <NavLink
+                  to={item.path}
+                  aria-label={item.label}
+                  className={({ isActive }) =>
+                    `flex w-full items-center gap-3 p-2 rounded-lg text-left transition-colors ${
+                      isActive
+                        ? "bg-(--color-sidebar-active) text-white shadow-sm"
+                        : "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
+                    }`
+                  }
                 >
-                  {item.label}
-                </span>
-              </NavLink>
+                  <Icon className="h-5 w-5 shrink-0" />
+
+                  <span
+                    className={`whitespace-nowrap transition-all ${
+                      isOpen ? "opacity-100" : "opacity-0 w-0 overflow-hidden"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </NavLink>
+              </Tooltip>
             );
           })}
         </nav>
       </div>
 
-      {/* FOOTER */}
       <div className="border-t border-white/10 p-2">
-        <div
-          className={`flex items-center gap-3 p-2 rounded-lg ${
-            isOpen ? "" : "justify-center"
-          }`}
+        <Tooltip
+          content="Sair"
+          side="right"
+          disabled={isOpen}
         >
-          <img
-            src="https://i.pravatar.cc/40"
-            alt="User"
-            className="h-10 w-10 rounded-full"
-          />
-
-          <div
-            className={`flex flex-col transition-all ${
-              isOpen ? "opacity-100" : "opacity-0 w-0 overflow-hidden"
+          <button
+            type="button"
+            aria-label="Sair"
+            onClick={handleLogout}
+            className={`w-full flex items-center gap-3 p-2 rounded-lg text-(--color-error) hover:bg-[#EF4444]/15 transition ${
+              isOpen ? "" : "justify-center"
             }`}
           >
-            <span className="text-sm font-medium">Janiele</span>
+            <LogOut className="h-5 w-5" />
 
-            <span className="text-xs text-(--color-sidebar-muted)">
-              Admin
+            <span
+              className={`transition-all ${
+                isOpen ? "opacity-100" : "opacity-0 w-0 overflow-hidden"
+              }`}
+            >
+              Sair
             </span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={`mt-2 w-full flex items-center gap-3 p-2 rounded-lg text-(--color-error) hover:bg-[#EF4444]/15 transition ${
-            isOpen ? "" : "justify-center"
-          }`}
-        >
-          <LogOut className="h-5 w-5" />
-
-          <span
-            className={`transition-all ${
-              isOpen ? "opacity-100" : "opacity-0 w-0 overflow-hidden"
-            }`}
-          >
-            Sair
-          </span>
-        </button>
+          </button>
+        </Tooltip>
       </div>
     </aside>
   );

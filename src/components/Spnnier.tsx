@@ -1,14 +1,26 @@
 import { Tailspin } from "ldrs/react";
 import "ldrs/react/Tailspin.css";
 
-export const Spinner = () => {
+type SpinnerProps = {
+  color?: string;
+  size?: number;
+  speed?: number;
+  stroke?: number;
+};
+
+export const Spinner = ({
+  color = "var(--color-primary)",
+  size = 40,
+  speed = 0.9,
+  stroke = 5,
+}: SpinnerProps) => {
   return (
     <div className="flex items-center justify-center">
       <Tailspin
-        size={40}
-        stroke={5}
-        speed={0.9}
-        color="#0F766E"
+        size={size}
+        stroke={stroke}
+        speed={speed}
+        color={color}
       />
     </div>
   );

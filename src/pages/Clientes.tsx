@@ -5,6 +5,7 @@ import {
 } from "react";
 
 import { Plus } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { ClientesFiltro } from "../components/ClientesFiltro";
 
@@ -17,6 +18,7 @@ import { NovaAssinaturaModal } from "../components/NovaAssinaturaModal";
 import { NovoClienteModal } from "../components/NovoClienteModal";
 
 import { VisualizarClienteModal } from "../components/VisualizarClienteModal";
+import { VisualizarAssinaturaModal } from "../components/VisualizarAssinaturaModal";
 
 import { ClienteTableRow } from "../components/tables/ClienteTableRow";
 
@@ -33,15 +35,46 @@ import { Spinner } from "../components/Spnnier";
 import { usePagination } from "../hooks/usePagination";
 
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
+import { getAuthToken } from "../utils/authToken";
+import { ensureCanMutate } from "../utils/guestAccess";
 
 import type {
   ClienteComStatusAssinatura,
+  AssinaturaCliente,
   NovoCliente,
   PlanoAssinatura,
 } from "../types/clientes";
+import type { Assinatura } from "../types/assinaturas";
 
 const API_URL =
   "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
+
+const diasEmMs = 24 * 60 * 60 * 1000;
+
+type ApiErrorResponse = {
+  error?: string;
+  message?: string;
+};
+
+const adicionarDias = (data: Date, dias: number) =>
+  new Date(data.getTime() + dias * diasEmMs).toISOString();
+
+const parseApiResponse = (body: string): unknown => {
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
+};
+
+const getApiErrorMessage = (data: unknown, fallback: string) =>
+  typeof data === "string"
+    ? data
+    : data && typeof data === "object" && !Array.isArray(data)
+    ? (data as ApiErrorResponse).message ??
+      (data as ApiErrorResponse).error ??
+      fallback
+    : fallback;
 
 export const Clientes = () => {
   const [clientes, setClientes] =
@@ -98,6 +131,13 @@ export const Clientes = () => {
       null
     );
 
+  const [
+    assinaturaVisualizando,
+    setAssinaturaVisualizando,
+  ] = useState<Assinatura | null>(
+    null
+  );
+
   const {
     closeMenu,
     openId,
@@ -110,10 +150,7 @@ export const Clientes = () => {
         try {
           setLoading(true);
 
-          const token =
-            localStorage.getItem(
-              "token"
-            );
+          const token = getAuthToken();
 
           const headers = {
             Authorization: `Bearer ${token}`,
@@ -268,11 +305,10 @@ export const Clientes = () => {
       clienteId: number,
       dados: NovoCliente
     ) => {
+      if (!ensureCanMutate()) return;
+
       try {
-        const token =
-          localStorage.getItem(
-            "token"
-          );
+        const token = getAuthToken();
 
         const response =
           await fetch(
@@ -336,6 +372,8 @@ export const Clientes = () => {
         | "ACTIVE"
         | "INACTIVE"
     ) => {
+      if (!ensureCanMutate()) return;
+
       setClientes((prev) =>
         prev.map((cliente) =>
           cliente.id ===
@@ -351,6 +389,191 @@ export const Clientes = () => {
       setClienteAlterandoStatus(
         null
       );
+    };
+
+  const criarAssinaturaCliente =
+    async (
+      clienteId: number,
+      planoId: number
+    ) => {
+      if (!ensureCanMutate()) return;
+
+      try {
+        const token = getAuthToken();
+
+        if (!token) {
+          toast.error(
+            "Usuario nao autenticado"
+          );
+          throw new Error(
+            "Usuario nao autenticado"
+          );
+        }
+
+        const response =
+          await fetch(
+            `${API_URL}/clientes/${clienteId}/assinaturas`,
+            {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+
+                Authorization: `Bearer ${token}`,
+              },
+
+              body: JSON.stringify(
+                {
+                  id_plano: planoId,
+                }
+              ),
+            }
+          );
+
+        const responseBody =
+          await response.text();
+
+        const data = responseBody
+          ? parseApiResponse(
+              responseBody
+            )
+          : null;
+
+        if (!response.ok) {
+          throw new Error(
+            getApiErrorMessage(
+              data,
+              "Erro ao criar assinatura"
+            )
+          );
+        }
+
+        const plano =
+          planos.find(
+            (planoAtual) =>
+              planoAtual.id ===
+              planoId
+          );
+
+        const agora = new Date();
+
+        const assinaturaCriada =
+          data &&
+          typeof data === "object" &&
+          !Array.isArray(data)
+            ? (data as Partial<AssinaturaCliente>)
+            : {};
+
+        const novaAssinatura: AssinaturaCliente =
+          {
+            atualizado_em:
+              assinaturaCriada.atualizado_em ??
+              agora.toISOString(),
+            client_id:
+              assinaturaCriada.client_id ??
+              clienteId,
+            criado_em:
+              assinaturaCriada.criado_em ??
+              agora.toISOString(),
+            data_inicio:
+              assinaturaCriada.data_inicio ??
+              agora.toISOString(),
+            data_ultimo_pagamento:
+              assinaturaCriada.data_ultimo_pagamento ??
+              null,
+            id:
+              assinaturaCriada.id ??
+              Date.now(),
+            plano:
+              assinaturaCriada.plano ??
+              {
+                id: planoId,
+                nome:
+                  plano?.nome ??
+                  `Plano #${planoId}`,
+              },
+            plano_id:
+              assinaturaCriada.plano_id ??
+              planoId,
+            proximo_vencimento:
+              assinaturaCriada.proximo_vencimento ??
+              adicionarDias(
+                agora,
+                30
+              ),
+            status:
+              assinaturaCriada.status ??
+              "PENDING",
+          };
+
+        setClientes((prev) =>
+          prev.map((cliente) =>
+            cliente.id === clienteId
+              ? {
+                  ...cliente,
+                  assinaturas: [
+                    novaAssinatura,
+                    ...cliente.assinaturas,
+                  ],
+                }
+              : cliente
+          )
+        );
+
+        toast.success(
+          "Assinatura criada com sucesso!"
+        );
+      } catch (error) {
+        console.error(error);
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Erro ao criar assinatura"
+        );
+        throw error;
+      }
+    };
+
+  const visualizarAssinaturaCliente =
+    (
+      assinatura: AssinaturaCliente
+    ) => {
+      if (!clienteVisualizando) {
+        return;
+      }
+
+      setAssinaturaVisualizando({
+        atualizado_em:
+          assinatura.atualizado_em,
+        client_id:
+          assinatura.client_id ??
+          clienteVisualizando.id,
+        client: {
+          cpf: clienteVisualizando.cpf,
+          email:
+            clienteVisualizando.email,
+          id: clienteVisualizando.id,
+          nome: clienteVisualizando.nome,
+        },
+        criado_em:
+          assinatura.criado_em,
+        data_inicio:
+          assinatura.data_inicio,
+        data_ultimo_pagamento:
+          assinatura.data_ultimo_pagamento,
+        id: assinatura.id,
+        plano_id:
+          assinatura.plano_id,
+        plano: {
+          id: assinatura.plano.id,
+          nome: assinatura.plano.nome,
+          preco: assinatura.plano.preco ?? 0,
+        },
+        proximo_vencimento:
+          assinatura.proximo_vencimento,
+        status: assinatura.status,
+      });
     };
 
   return (
@@ -421,7 +644,7 @@ export const Clientes = () => {
           <table className="w-full table-fixed text-left">
             <thead className="bg-(--color-background) text-xs uppercase tracking-wide text-(--color-text-secondary)">
               <tr>
-                <th className="w-[50%] px-4 py-3 md:w-[28%]">
+                <th className="w-[78%] px-3 py-3 md:w-[28%] md:px-4">
                   Cliente
                 </th>
 
@@ -441,7 +664,7 @@ export const Clientes = () => {
                   Status
                 </th>
 
-                <th className="w-[24%] px-4 py-3 text-right md:w-[12%]">
+                <th className="w-[22%] px-2 py-3 text-right md:w-[12%] md:px-4">
                   Ações
                 </th>
               </tr>
@@ -512,8 +735,21 @@ export const Clientes = () => {
               null
             )
           }
-          onNovaAssinatura={
-            setClienteNovaAssinatura
+          onVisualizarAssinatura={
+            visualizarAssinaturaCliente
+          }
+        />
+      )}
+
+      {assinaturaVisualizando && (
+        <VisualizarAssinaturaModal
+          assinatura={
+            assinaturaVisualizando
+          }
+          onClose={() =>
+            setAssinaturaVisualizando(
+              null
+            )
           }
         />
       )}
@@ -561,7 +797,9 @@ export const Clientes = () => {
               null
             )
           }
-          onSalvar={() => {}}
+          onSalvar={
+            criarAssinaturaCliente
+          }
         />
       )}
     </>

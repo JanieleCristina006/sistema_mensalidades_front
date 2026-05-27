@@ -23,7 +23,7 @@ export const PaginatedFooter = ({
 }: PaginatedFooterProps) => {
   return (
     <>
-      <p className="text-sm text-[var(--color-text-secondary)]">
+      <p className="text-center text-xs text-[var(--color-text-secondary)] sm:text-left sm:text-sm">
         Mostrando {primeiroItem}-{ultimoItem} de {totalItens} {itemLabel}
       </p>
 

@@ -1,10 +1,22 @@
 import Rotas from "./routes";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { ThemeProvider, useTheme } from "./context/ThemeContext";
+import { TooltipProvider } from "./components/ui/Tooltip";
 
 export const App = () => {
   return (
-    <>
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+};
+
+const AppContent = () => {
+  const { theme } = useTheme();
+
+  return (
+    <TooltipProvider>
       <ToastContainer
         position="top-right"
         autoClose={2000}
@@ -15,10 +27,10 @@ export const App = () => {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme={theme}
       />
 
       <Rotas />
-    </>
+    </TooltipProvider>
   );
 };

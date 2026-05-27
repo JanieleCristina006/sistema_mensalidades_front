@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Check, CheckCircle2, ChevronDown } from "lucide-react";
 import type { PaymentMethod } from "../types/pagamentos";
+import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
 
 type ConfirmarPagamentoModalProps = {
   clienteNome: string;
   onClose: () => void;
-  onConfirmar: (metodo: PaymentMethod) => void;
+  onConfirmar: (metodo: PaymentMethod, obs: string) => void;
 };
 
 export const ConfirmarPagamentoModal = ({
@@ -16,10 +17,14 @@ export const ConfirmarPagamentoModal = ({
   onConfirmar,
 }: ConfirmarPagamentoModalProps) => {
   const [metodo, setMetodo] = useState<PaymentMethod>("PIX");
+  const [obs, setObs] = useState("");
 
   const confirmarPagamento = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onConfirmar(metodo);
+
+    if (!ensureCanMutate()) return;
+
+    onConfirmar(metodo, obs.trim());
   };
 
   return (
@@ -33,7 +38,7 @@ export const ConfirmarPagamentoModal = ({
       onClose={onClose}
     >
       <form onSubmit={confirmarPagamento}>
-        <div className="p-4">
+        <div className="grid gap-4 p-4">
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Metodo de pagamento
@@ -56,6 +61,20 @@ export const ConfirmarPagamentoModal = ({
                 aria-hidden="true"
               />
             </div>
+          </label>
+
+          <label className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-[var(--color-text-primary)]">
+              Observacao
+            </span>
+
+            <textarea
+              rows={3}
+              value={obs}
+              onChange={(event) => setObs(event.target.value)}
+              placeholder="Ex.: pagamento confirmado via comprovante PIX"
+              className="resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
+            />
           </label>
         </div>
 

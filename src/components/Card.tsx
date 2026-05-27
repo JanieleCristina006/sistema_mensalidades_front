@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import {
-  Users,
-  CreditCard,
   AlertCircle,
+  CreditCard,
   DollarSign,
+  Users,
 } from "lucide-react";
 
 type CardTone = "primary" | "success" | "warning" | "info";
@@ -26,38 +26,31 @@ const toneStyles: Record<
   }
 > = {
   primary: {
-    gradient:
-      "linear-gradient(135deg, #2E7D5A 0%, #1B6442 100%)",
-    glow: "rgba(167, 215, 197, 0.25)",
+    gradient: "linear-gradient(135deg, #1B5B52 0%, #102A2D 100%)",
+    glow: "rgba(99, 215, 198, 0.24)",
     iconBg: "rgba(255,255,255,0.14)",
-    iconColor: "#EAF7F1",
+    iconColor: "#E7FBF7",
     icon: <Users size={18} strokeWidth={2.2} />,
   },
-
   success: {
-    gradient:
-      "linear-gradient(135deg, #34D399 0%, #22C55E 100%)",
-    glow: "rgba(74, 222, 128, 0.25)",
+    gradient: "linear-gradient(135deg, #2F7668 0%, #174E46 100%)",
+    glow: "rgba(72, 199, 142, 0.24)",
     iconBg: "rgba(255,255,255,0.14)",
-    iconColor: "#F0FDF4",
+    iconColor: "#ECFFF8",
     icon: <CreditCard size={18} strokeWidth={2.2} />,
   },
-
   warning: {
-    gradient:
-      "linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%)",
-    glow: "rgba(251, 191, 36, 0.25)",
+    gradient: "linear-gradient(135deg, #C79A3B 0%, #8A611F 100%)",
+    glow: "rgba(226, 180, 75, 0.26)",
     iconBg: "rgba(255,255,255,0.16)",
-    iconColor: "#FFF8EB",
+    iconColor: "#FFF7E6",
     icon: <AlertCircle size={18} strokeWidth={2.2} />,
   },
-
   info: {
-    gradient:
-      "linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%)",
-    glow: "rgba(96, 165, 250, 0.25)",
+    gradient: "linear-gradient(135deg, #476F9E 0%, #223D61 100%)",
+    glow: "rgba(124, 167, 217, 0.24)",
     iconBg: "rgba(255,255,255,0.14)",
-    iconColor: "#EFF6FF",
+    iconColor: "#EEF6FF",
     icon: <DollarSign size={18} strokeWidth={2.2} />,
   },
 };
@@ -72,40 +65,23 @@ export const Card = ({
 
   return (
     <div
-      className="
-        relative overflow-hidden rounded-3xl
-        px-5 py-4
-        shadow-sm
-        transition-all duration-300
-        hover:-translate-y-1 hover:shadow-lg
-      "
+      className="relative min-h-25 min-w-0 overflow-hidden rounded-xl px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
       style={{
         background: colors.gradient,
       }}
     >
-      {/* glow */}
       <div
-        className="
-          absolute -right-12 -top-12
-          h-32 w-32 rounded-full blur-3xl
-        "
+        className="absolute -right-10 -top-10 h-24 w-24 rounded-full blur-2xl"
         style={{
           background: colors.glow,
         }}
       />
 
-      <div className="relative z-10">
-        
-        {/* topo */}
-        <div className="flex items-center justify-between">
-          
-          <div className="flex items-center gap-2.5">
-            
+      <div className="relative z-10 min-w-0">
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <div
-              className="
-                flex h-9 w-9 items-center justify-center
-                rounded-xl backdrop-blur-sm
-              "
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg backdrop-blur-sm"
               style={{
                 backgroundColor: colors.iconBg,
                 color: colors.iconColor,
@@ -114,21 +90,20 @@ export const Card = ({
               {colors.icon}
             </div>
 
-            <p className="text-sm font-medium text-white/80">
+            <p className="min-w-0 truncate text-xs font-semibold text-white/80">
               {title}
             </p>
           </div>
 
           {description && (
-            <span className="text-xs font-semibold text-white/75">
-              ↑ {description}
+            <span className="shrink-0 text-xs font-semibold text-white/75">
+              {description}
             </span>
           )}
         </div>
 
-        {/* valor */}
-        <div className="mt-5">
-          <h2 className="text-4xl font-bold leading-none tracking-tight text-white">
+        <div className="mt-4">
+          <h2 className="truncate text-2xl font-bold leading-none tracking-tight text-white">
             {value}
           </h2>
         </div>

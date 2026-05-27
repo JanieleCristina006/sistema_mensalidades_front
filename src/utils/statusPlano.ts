@@ -8,22 +8,24 @@ export const statusPlanoStyle: Record<
 > = {
   ACTIVE: {
     label: "Ativo",
-    background: "rgb(34 197 94 / 0.12)",
+    background: "color-mix(in srgb, var(--color-success) 12%, transparent)",
     color: "var(--color-success)",
   },
   INACTIVE: {
     label: "Inativo",
-    background: "rgb(107 124 119 / 0.12)",
+    background:
+      "color-mix(in srgb, var(--color-text-secondary) 12%, transparent)",
     color: "var(--color-text-secondary)",
   },
   ARCHIVED: {
     label: "Arquivado",
-    background: "rgb(245 158 11 / 0.14)",
+    background: "color-mix(in srgb, var(--color-warning) 14%, transparent)",
     color: "var(--color-warning)",
   },
   NULL: {
     label: "Sem status",
-    background: "rgb(107 124 119 / 0.12)",
+    background:
+      "color-mix(in srgb, var(--color-text-secondary) 12%, transparent)",
     color: "var(--color-text-secondary)",
   },
 };

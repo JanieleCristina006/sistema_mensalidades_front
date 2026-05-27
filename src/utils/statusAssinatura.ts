@@ -8,27 +8,28 @@ export const statusAssinaturaStyle: Record<
 > = {
   ACTIVE: {
     label: "Ativa",
-    background: "rgb(34 197 94 / 0.12)",
+    background: "color-mix(in srgb, var(--color-success) 12%, transparent)",
     color: "var(--color-success)",
   },
   CANCELLED: {
     label: "Cancelada",
-    background: "rgb(239 68 68 / 0.12)",
+    background: "color-mix(in srgb, var(--color-error) 12%, transparent)",
     color: "var(--color-error)",
   },
   OVERDUE: {
     label: "Em atraso",
-    background: "rgb(245 158 11 / 0.14)",
+    background: "color-mix(in srgb, var(--color-warning) 14%, transparent)",
     color: "var(--color-warning)",
   },
   PENDING: {
     label: "Pendente",
-    background: "rgb(59 130 246 / 0.12)",
+    background: "color-mix(in srgb, var(--color-info) 12%, transparent)",
     color: "var(--color-info)",
   },
   SEM_ASSINATURA: {
     label: "Sem assinatura",
-    background: "rgb(107 124 119 / 0.12)",
+    background:
+      "color-mix(in srgb, var(--color-text-secondary) 12%, transparent)",
     color: "var(--color-text-secondary)",
   },
 };

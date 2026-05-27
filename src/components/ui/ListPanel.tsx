@@ -19,12 +19,12 @@ export const ListPanel = ({
 }: ListPanelProps) => {
   return (
     <section
-      className="space-y-4 p-4 2xl:space-y-6 2xl:p-6"
+      className="space-y-3 p-3 sm:space-y-4 sm:p-4 2xl:space-y-6 2xl:p-6"
       aria-label={ariaLabel ?? title}
     >
-      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
+      <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm sm:rounded-2xl">
+        <div className="flex flex-col gap-3 border-b border-[var(--color-border)] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
             <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
               {title}
             </h2>
@@ -35,7 +35,7 @@ export const ListPanel = ({
           </div>
 
           {toolbar && (
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center">
               {toolbar}
             </div>
           )}
@@ -44,7 +44,7 @@ export const ListPanel = ({
         {children}
 
         {footer && (
-          <div className="flex flex-col gap-3 border-t border-[var(--color-border)] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-[var(--color-border)] p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
             {footer}
           </div>
         )}

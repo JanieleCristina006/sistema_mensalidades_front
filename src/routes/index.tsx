@@ -3,6 +3,8 @@ import { Routes, Route } from "react-router-dom";
 import { MainLayout } from "../layout/MainLayout";
 
 import { Login } from "../pages/Login";
+import { RedefinirSenha } from "../pages/RedefinirSenha";
+import { RecuperarSenha } from "../pages/RecuperarSenha";
 
 import { Dashboard } from "../pages/Dashboard";
 import { Clientes } from "../pages/Clientes";
@@ -16,6 +18,11 @@ export default function Rotas() {
     <Routes>
       {/* LOGIN */}
       <Route path="/" element={<Login />} />
+      <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+      <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+      <Route path="/redefinir-senha/:token" element={<RedefinirSenha />} />
+      <Route path="/reset-password" element={<RedefinirSenha />} />
+      <Route path="/reset-password/:token" element={<RedefinirSenha />} />
 
       {/* ROTAS COM LAYOUT */}
       <Route

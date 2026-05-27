@@ -1,5 +1,6 @@
 import { AlertTriangle, Ban } from "lucide-react";
 import type { Assinatura } from "../types/assinaturas";
+import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
 
@@ -14,6 +15,9 @@ export const CancelarAssinaturaModal = ({
   onClose,
   onConfirmar,
 }: CancelarAssinaturaModalProps) => {
+  const clienteNome = assinatura.client?.nome ?? "-";
+  const planoNome = assinatura.plano?.nome ?? "-";
+
   return (
     <ModalShell
       title="Cancelar assinatura"
@@ -27,10 +31,10 @@ export const CancelarAssinaturaModal = ({
       <div className="p-4">
         <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-3">
           <p className="font-semibold text-[var(--color-text-primary)]">
-            {assinatura.clienteNome}
+            {clienteNome}
           </p>
           <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-            {assinatura.planoNome}
+            {planoNome}
           </p>
         </div>
 
@@ -46,7 +50,11 @@ export const CancelarAssinaturaModal = ({
         confirmTone="danger"
         confirmType="button"
         onCancel={onClose}
-        onConfirm={() => onConfirmar(assinatura.id)}
+        onConfirm={() => {
+          if (!ensureCanMutate()) return;
+
+          onConfirmar(assinatura.id);
+        }}
       />
     </ModalShell>
   );

@@ -1,5 +1,6 @@
 import { AlertTriangle, Trash2 } from "lucide-react";
 import type { Plano } from "../types/planos";
+import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
 
@@ -47,7 +48,11 @@ export const ExcluirPlanoModal = ({
         confirmTone="danger"
         confirmType="button"
         onCancel={onClose}
-        onConfirm={() => onConfirmar(plano.id)}
+        onConfirm={() => {
+          if (!ensureCanMutate()) return;
+
+          onConfirmar(plano.id);
+        }}
       />
     </ModalShell>
   );
