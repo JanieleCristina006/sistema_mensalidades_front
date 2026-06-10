@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -7,36 +8,39 @@ import {
 import { Plus } from "lucide-react";
 import { toast } from "react-toastify";
 
-import { ClientesFiltro } from "../components/ClientesFiltro";
+import {
+  ClientesFiltro,
+  type ClienteStatusFiltro,
+} from "../components/ClientesFiltro";
 
 import { AlterarStatusClienteModal } from "../components/AlterarStatusClienteModal";
 
 import { EditarClienteModal } from "../components/EditarClienteModal";
 
-import { NovaAssinaturaModal } from "../components/NovaAssinaturaModal";
+import { NovaAssinaturaModal } from "../../assinaturas/components/NovaAssinaturaModal";
 
 import { NovoClienteModal } from "../components/NovoClienteModal";
 
 import { VisualizarClienteModal } from "../components/VisualizarClienteModal";
-import { VisualizarAssinaturaModal } from "../components/VisualizarAssinaturaModal";
+import { VisualizarAssinaturaModal } from "../../assinaturas/components/VisualizarAssinaturaModal";
 
-import { ClienteTableRow } from "../components/tables/ClienteTableRow";
+import { ClienteTableRow } from "../components/ClienteTableRow";
 
-import { ListPanel } from "../components/ui/ListPanel";
+import { ListPanel } from "../../../components/ui/ListPanel";
 
-import { PaginatedFooter } from "../components/ui/PaginatedFooter";
+import { PaginatedFooter } from "../../../components/ui/PaginatedFooter";
 
-import { PrimaryButton } from "../components/ui/PrimaryButton";
+import { PrimaryButton } from "../../../components/ui/PrimaryButton";
 
-import { TableEmptyRow } from "../components/ui/TableEmptyRow";
+import { TableEmptyRow } from "../../../components/ui/TableEmptyRow";
 
-import { Spinner } from "../components/Spnnier";
+import { Spinner } from "../../../components/Spnnier";
 
-import { usePagination } from "../hooks/usePagination";
+import { usePagination } from "../../../hooks/usePagination";
 
-import { useRowActionMenu } from "../hooks/useRowActionMenu";
-import { getAuthToken } from "../utils/authToken";
-import { ensureCanMutate } from "../utils/guestAccess";
+import { useRowActionMenu } from "../../../hooks/useRowActionMenu";
+import { getAuthToken } from "../../../utils/authToken";
+import { ensureCanMutate } from "../../../utils/guestAccess";
 
 import type {
   ClienteComStatusAssinatura,
@@ -44,7 +48,7 @@ import type {
   NovoCliente,
   PlanoAssinatura,
 } from "../types/clientes";
-import type { Assinatura } from "../types/assinaturas";
+import type { Assinatura } from "../../assinaturas/types/assinaturas";
 
 const API_URL =
   "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
@@ -94,7 +98,7 @@ export const Clientes = () => {
     useState("");
 
   const [status, setStatus] =
-    useState("ALL");
+    useState<ClienteStatusFiltro>("ACTIVE");
 
   const [modalAberto, setModalAberto] =
     useState(false);
@@ -144,79 +148,81 @@ export const Clientes = () => {
     toggleMenu,
   } = useRowActionMenu<number>();
 
-  useEffect(() => {
-    const carregarDados =
-      async () => {
-        try {
-          setLoading(true);
+  const carregarDados =
+    useCallback(async () => {
+      try {
+        setLoading(true);
 
-          const token = getAuthToken();
+        const token = getAuthToken();
 
-          const headers = {
-            Authorization: `Bearer ${token}`,
+        const headers = {
+          Authorization: `Bearer ${token}`,
 
-            "Content-Type":
-              "application/json",
-          };
+          "Content-Type":
+            "application/json",
+        };
 
-          const [
-            clientesRes,
-            planosRes,
-          ] = await Promise.all([
-            fetch(
-              `${API_URL}/clientes`,
-              {
-                headers,
-              }
-            ),
+        const [
+          clientesRes,
+          planosRes,
+        ] = await Promise.all([
+          fetch(
+            `${API_URL}/clientes`,
+            {
+              headers,
+            }
+          ),
 
-            fetch(
-              `${API_URL}/planos`,
-              {
-                headers,
-              }
-            ),
-          ]);
+          fetch(
+            `${API_URL}/planos`,
+            {
+              headers,
+            }
+          ),
+        ]);
 
-          if (
-            !clientesRes.ok ||
-            !planosRes.ok
-          ) {
-            throw new Error(
-              "Erro ao carregar dados"
-            );
-          }
-
-          const [
-            clientesData,
-            planosData,
-          ] = await Promise.all([
-            clientesRes.json(),
-            planosRes.json(),
-          ]);
-
-          setClientes(
-            clientesData
+        if (
+          !clientesRes.ok ||
+          !planosRes.ok
+        ) {
+          throw new Error(
+            "Erro ao carregar dados"
           );
-
-          setPlanos(planosData);
-        } catch (error) {
-          console.log(
-            "Erro ao carregar dados:",
-            error
-          );
-        } finally {
-          setLoading(false);
         }
-      };
 
+        const [
+          clientesData,
+          planosData,
+        ] = await Promise.all([
+          clientesRes.json(),
+          planosRes.json(),
+        ]);
+
+        setClientes(
+          clientesData
+        );
+
+        setPlanos(planosData);
+      } catch (error) {
+        console.log(
+          "Erro ao carregar dados:",
+          error
+        );
+      } finally {
+        setLoading(false);
+      }
+    }, []);
+
+  useEffect(() => {
     carregarDados();
-  }, []);
+  }, [carregarDados]);
 
   const clientesFiltrados =
     useMemo(() => {
       const termo =
         busca.trim().toLowerCase();
+      const termoNumerico =
+        busca.replace(/\D/g, "");
 
       return clientes.filter(
         (cliente) => {
@@ -226,13 +232,9 @@ export const Clientes = () => {
               ""
             );
 
-          const buscaLimpa =
-            busca.replace(
-              /\D/g,
-              ""
-            );
-
           const correspondeBusca =
+            termo === "" ||
+
             cliente.nome
               .toLowerCase()
               .includes(termo) ||
@@ -241,9 +243,10 @@ export const Clientes = () => {
               .toLowerCase()
               .includes(termo) ||
 
-            cpfLimpo.includes(
-              buscaLimpa
-            );
+            (termoNumerico !== "" &&
+              cpfLimpo.includes(
+                termoNumerico
+              ));
 
           const correspondeStatus =
             status === "ALL" ||
@@ -289,16 +292,6 @@ export const Clientes = () => {
     closeMenu,
     setPaginaAtual,
   ]);
-
-  const limparFiltros = () => {
-    setBusca("");
-
-    setStatus("ALL");
-
-    setPaginaAtual(1);
-
-    closeMenu();
-  };
 
   const editarCliente =
     async (
@@ -403,10 +396,10 @@ export const Clientes = () => {
 
         if (!token) {
           toast.error(
-            "Usuario nao autenticado"
+            "Usuário não autenticado"
           );
           throw new Error(
-            "Usuario nao autenticado"
+            "Usuário não autenticado"
           );
         }
 
@@ -592,9 +585,6 @@ export const Clientes = () => {
               onStatusChange={
                 setStatus
               }
-              onLimparFiltros={
-                limparFiltros
-              }
             />
 
             <PrimaryButton
@@ -670,7 +660,7 @@ export const Clientes = () => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[var(--color-border)]">
+            <tbody className="divide-y divide-(--color-border)">
               {clientesPaginados.map(
                 (cliente) => (
                   <ClienteTableRow
@@ -720,6 +710,9 @@ export const Clientes = () => {
             setModalAberto(
               false
             )
+          }
+          onClienteCriado={
+            carregarDados
           }
           planos={planos}
         />

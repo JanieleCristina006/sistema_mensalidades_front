@@ -1,8 +1,11 @@
+import { Link } from "react-router-dom";
+
 export type PagamentoRecente = {
   cliente: string;
   id: number;
   referencia: string;
   status: "FAILED" | "PAID" | "PENDING" | "REFUNDED";
+  to?: string;
   valor: number;
 };
 
@@ -64,7 +67,7 @@ export const PagamentosRecentes = ({
           </h2>
 
           <p className="mt-1 text-sm text-(--color-text-secondary)">
-            Ultimos registros do caixa
+            Últimos registros do caixa
           </p>
         </div>
 
@@ -81,12 +84,8 @@ export const PagamentosRecentes = ({
         ) : pagamentos.length > 0 ? (
           pagamentos.map((pagamento) => {
             const style = statusStyle[pagamento.status];
-
-            return (
-              <div
-                key={pagamento.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-(--color-border) bg-(--color-background) p-2.5 transition-colors hover:bg-(--color-primary-soft)/30 2xl:p-3"
-              >
+            const content = (
+              <>
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--color-primary-soft) text-sm font-semibold text-(--color-primary)">
                     {getInitials(pagamento.cliente)}
@@ -118,6 +117,23 @@ export const PagamentosRecentes = ({
                     {currencyFormatter.format(pagamento.valor)}
                   </p>
                 </div>
+              </>
+            );
+            const className =
+              "flex w-full items-center justify-between gap-3 rounded-lg border border-(--color-border) bg-(--color-background) p-2.5 text-left no-underline transition-colors hover:bg-(--color-primary-soft)/30 focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] 2xl:p-3";
+
+            return pagamento.to ? (
+              <Link
+                key={pagamento.id}
+                to={pagamento.to}
+                className={className}
+                aria-label={`Abrir pagamento de ${pagamento.cliente}`}
+              >
+                {content}
+              </Link>
+            ) : (
+              <div key={pagamento.id} className={className}>
+                {content}
               </div>
             );
           })

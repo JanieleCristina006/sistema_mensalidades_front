@@ -1,19 +1,18 @@
-import { Ban, CheckCircle2, Eye } from "lucide-react";
-import type { Assinatura } from "../../types/assinaturas";
+import { Ban, Eye } from "lucide-react";
+import type { Assinatura } from "../types/assinaturas";
 
-import { formatarDataPlano } from "../../utils/planoFormatters";
-import { getStatusAssinaturaStyle } from "../../utils/statusAssinatura";
+import { formatarDataPlano } from "../../../utils/planoFormatters";
+import { getStatusAssinaturaStyle } from "../utils/statusAssinatura";
 
-import { ActionMenu } from "../ui/ActionMenu";
-import { AvatarInitials } from "../ui/AvatarInitials";
-import { StatusBadge } from "../ui/StatusBadge";
-import { TruncatedText } from "../ui/TruncatedText";
+import { ActionMenu } from "../../../components/ui/ActionMenu";
+import { AvatarInitials } from "../../../components/ui/AvatarInitials";
+import { StatusBadge } from "../../../components/ui/StatusBadge";
+import { TruncatedText } from "../../../components/ui/TruncatedText";
 
 type AssinaturaTableRowProps = {
   assinatura: Assinatura;
   isMenuOpen: boolean;
   onCancelar: (assinatura: Assinatura) => void;
-  onConfirmarPagamento: (assinatura: Assinatura) => void;
   onToggleMenu: () => void;
   onVisualizar: (assinatura: Assinatura) => void;
 };
@@ -22,14 +21,18 @@ export const AssinaturaTableRow = ({
   assinatura,
   isMenuOpen,
   onCancelar,
-  onConfirmarPagamento,
   onToggleMenu,
   onVisualizar,
 }: AssinaturaTableRowProps) => {
   const status = getStatusAssinaturaStyle(assinatura.status);
+  const assinaturaCancelada = assinatura.status === "CANCELLED";
 
   const clienteNome = assinatura.client?.nome ?? "-";
   const planoNome = assinatura.plano?.nome ?? "-";
+  const proximoVencimento =
+    !assinaturaCancelada && assinatura.proximo_vencimento
+      ? formatarDataPlano(assinatura.proximo_vencimento)
+      : "-";
 
   return (
     <tr className="transition-colors hover:bg-[var(--color-background)]">
@@ -61,9 +64,7 @@ export const AssinaturaTableRow = ({
       </td>
 
       <td className="hidden px-4 py-3 text-sm text-[var(--color-text-secondary)] lg:table-cell">
-        {assinatura.proximo_vencimento
-          ? formatarDataPlano(assinatura.proximo_vencimento)
-          : "-"}
+        {proximoVencimento}
       </td>
 
       <td className="px-3 py-3 sm:px-4">
@@ -89,14 +90,7 @@ export const AssinaturaTableRow = ({
               onClick: () => onVisualizar(assinatura),
             },
             {
-              hidden: assinatura.status === "CANCELLED",
-              icon: CheckCircle2,
-              label: "Confirmar pagamento",
-              onClick: () => onConfirmarPagamento(assinatura),
-              tone: "success",
-            },
-            {
-              hidden: assinatura.status === "CANCELLED",
+              hidden: assinaturaCancelada,
               icon: Ban,
               label: "Cancelar",
               onClick: () => onCancelar(assinatura),

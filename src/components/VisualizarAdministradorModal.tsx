@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
 import type { Administrador } from "../types/administradores";
 
@@ -46,19 +46,27 @@ export const VisualizarAdministradorModal = ({
             />
           )}
 
-          <p className="mt-4 max-w-full break-words text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
-            {administrador.nome}
-          </p>
+          <dl className="mt-5 grid w-full gap-3 text-left sm:grid-cols-2">
+            <InfoItem
+              label="Administrador"
+              value={administrador.nome}
+            />
 
-          <div className="mt-2 flex max-w-full items-center justify-center gap-2 text-sm text-[var(--color-text-secondary)]">
-            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">{administrador.email}</span>
-          </div>
+            <InfoItem
+              label="Email"
+              value={administrador.email}
+            />
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--color-primary)_22%,transparent)] bg-[var(--color-primary-soft)] px-3 py-1.5 text-sm font-semibold text-[var(--color-primary)]">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            {role}
-          </div>
+            <InfoItem
+              label="Criado em"
+              value={administrador.criadoEm}
+            />
+
+            <InfoItem
+              label="Permissao"
+              value={role}
+            />
+          </dl>
         </section>
       </div>
 
@@ -74,3 +82,20 @@ export const VisualizarAdministradorModal = ({
     </ModalShell>
   );
 };
+
+type InfoItemProps = {
+  label: string;
+  value: string;
+};
+
+const InfoItem = ({ label, value }: InfoItemProps) => (
+  <div className="min-w-0 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-4">
+    <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-secondary)]">
+      {label}
+    </dt>
+
+    <dd className="mt-2 break-words text-sm font-semibold text-[var(--color-text-primary)]">
+      {value || "-"}
+    </dd>
+  </div>
+);

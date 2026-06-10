@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Check, CheckCircle2, ChevronDown } from "lucide-react";
+import { pagamentoSchema } from "../schemas/formSchemas";
 import type { PaymentMethod } from "../types/pagamentos";
 import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
@@ -18,9 +19,12 @@ export const ConfirmarPagamentoModal = ({
 }: ConfirmarPagamentoModalProps) => {
   const [metodo, setMetodo] = useState<PaymentMethod>("PIX");
   const [obs, setObs] = useState("");
+  const isFormValid = pagamentoSchema.safeParse({ metodo, obs }).success;
 
   const confirmarPagamento = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!isFormValid) return;
 
     if (!ensureCanMutate()) return;
 
@@ -41,7 +45,10 @@ export const ConfirmarPagamentoModal = ({
         <div className="grid gap-4 p-4">
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-              Metodo de pagamento
+              Método de pagamento
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <div className="relative">
@@ -65,7 +72,7 @@ export const ConfirmarPagamentoModal = ({
 
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
-              Observacao
+              Observação
             </span>
 
             <textarea
@@ -82,6 +89,7 @@ export const ConfirmarPagamentoModal = ({
           confirmIcon={Check}
           confirmLabel="Confirmar pagamento"
           confirmTone="success"
+          disabled={!isFormValid}
           onCancel={onClose}
         />
       </form>

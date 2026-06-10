@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { ConfirmarPagamentoModal } from "../components/ConfirmarPagamentoModal";
 import { ListPanel } from "../components/ui/ListPanel";
 import { PagamentoTableRow } from "../components/tables/PagamentoTableRow";
 import { PaginatedFooter } from "../components/ui/PaginatedFooter";
-import { ClearFiltersButton } from "../components/ui/ClearFiltersButton";
 import {
   FilterSelect,
   type FilterOption,
@@ -34,11 +34,43 @@ type ApiErrorResponse = {
 };
 
 type ApiClientePagamento = {
+  assinaturas?: ApiAssinaturaClientePagamento[] | null;
   cpf?: string | null;
   nome?: string | null;
+  status?: string | null;
+};
+
+type ApiAssinaturaClientePagamento = {
+  id?: number | string | null;
+  pagamentos?: ApiPagamentoCliente[] | null;
+};
+
+type ApiPagamentoCliente = {
+  id?: number | string | null;
+};
+
+type MapasClientesPagamentos = {
+  assinaturasAtivas: Set<number>;
+  assinaturaIdPorPagamento: Map<number, number>;
+  clientesAtivos: Set<string>;
+  cpfPorCliente: Map<string, string>;
+  possuiClientes: boolean;
 };
 
 type PaymentStatusFilter = PaymentStatus | "todos";
+type MonthFilter =
+  | "01"
+  | "02"
+  | "03"
+  | "04"
+  | "05"
+  | "06"
+  | "07"
+  | "08"
+  | "09"
+  | "10"
+  | "11"
+  | "12";
 
 const paymentMethods: PaymentMethod[] = ["CREDIT_CARD", "PIX"];
 const paymentStatuses: PaymentStatus[] = [
@@ -54,6 +86,73 @@ const paymentStatusFilterOptions: FilterOption<PaymentStatusFilter>[] = [
   { label: "Falhos", value: "FAILED" },
   { label: "Reembolsados", value: "REFUNDED" },
 ];
+
+const monthFilterOptions: FilterOption<MonthFilter>[] = [
+  { label: "Janeiro", value: "01" },
+  { label: "Fevereiro", value: "02" },
+  { label: "Março", value: "03" },
+  { label: "Abril", value: "04" },
+  { label: "Maio", value: "05" },
+  { label: "Junho", value: "06" },
+  { label: "Julho", value: "07" },
+  { label: "Agosto", value: "08" },
+  { label: "Setembro", value: "09" },
+  { label: "Outubro", value: "10" },
+  { label: "Novembro", value: "11" },
+  { label: "Dezembro", value: "12" },
+];
+
+const isMonthFilter = (value: string): value is MonthFilter =>
+  monthFilterOptions.some((option) => option.value === value);
+
+const getStatusFiltroFromParam = (
+  status: string | null,
+): PaymentStatusFilter => {
+  if (status?.toLowerCase() === "todos") {
+    return "todos";
+  }
+
+  const statusNormalizado = String(status ?? "").toUpperCase() as PaymentStatus;
+
+  return paymentStatuses.includes(statusNormalizado)
+    ? statusNormalizado
+    : "PAID";
+};
+
+const getMesAtual = (): MonthFilter => {
+  const hoje = new Date();
+  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+
+  return isMonthFilter(mes) ? mes : "01";
+};
+
+const getMesFiltroFromParam = (mes: string | null): MonthFilter => {
+  const mesNormalizado = mes?.match(/^\d{4}-(\d{2})$/)?.[1] ?? mes ?? "";
+
+  return isMonthFilter(mesNormalizado) ? mesNormalizado : getMesAtual();
+};
+
+const normalizarReferenciaMes = (referencia: string) => {
+  const referenciaLimpa = referencia.trim();
+  const referenciaComBarra = referenciaLimpa.match(/^(\d{1,2})\/(\d{4})$/);
+
+  if (referenciaComBarra) {
+    const [, mes] = referenciaComBarra;
+    const mesFormatado = mes.padStart(2, "0");
+
+    return isMonthFilter(mesFormatado) ? mesFormatado : referenciaLimpa;
+  }
+
+  const referenciaIso = referenciaLimpa.match(/^(\d{4})-(\d{2})/);
+
+  if (referenciaIso) {
+    const [, , mes] = referenciaIso;
+
+    return isMonthFilter(mes) ? mes : referenciaLimpa;
+  }
+
+  return referenciaLimpa;
+};
 
 const parseApiResponse = (body: string): unknown => {
   try {
@@ -98,12 +197,16 @@ const normalizarValor = (valor: ApiPagamento["valor"]) => {
   return Number.isFinite(valorNormalizado) ? valorNormalizado : 0;
 };
 
-const normalizarAssinaturaId = (pagamento: ApiPagamento) => {
+const normalizarAssinaturaId = (
+  pagamento: ApiPagamento,
+  assinaturaIdPorPagamento: Map<number, number>,
+) => {
   const assinaturaId =
     pagamento.assinatura_id ??
     pagamento.assinaturaId ??
     pagamento.id_assinatura ??
-    pagamento.idAssinatura;
+    pagamento.idAssinatura ??
+    assinaturaIdPorPagamento.get(Number(pagamento.id));
 
   const id = Number(assinaturaId);
 
@@ -135,24 +238,69 @@ const normalizarChaveCliente = (nome: string) =>
     .trim()
     .toLowerCase();
 
-const criarMapaCpfPorCliente = (clientes: unknown) => {
+const isClientePagamentoAtivo = (cliente: ApiClientePagamento) =>
+  String(cliente.status ?? "").toUpperCase() === "ACTIVE";
+
+const criarMapasClientesPagamentos = (
+  clientes: unknown,
+): MapasClientesPagamentos => {
+  const assinaturasAtivas = new Set<number>();
   const cpfPorCliente = new Map<string, string>();
+  const clientesAtivos = new Set<string>();
+  const assinaturaIdPorPagamento = new Map<number, number>();
 
   if (!Array.isArray(clientes)) {
-    return cpfPorCliente;
+    return {
+      assinaturasAtivas,
+      assinaturaIdPorPagamento,
+      clientesAtivos,
+      cpfPorCliente,
+      possuiClientes: false,
+    };
   }
 
   clientes.forEach((cliente) => {
     const clienteAtual = cliente as ApiClientePagamento;
     const nome = String(clienteAtual.nome ?? "").trim();
     const cpf = String(clienteAtual.cpf ?? "").trim();
+    const clienteAtivo = isClientePagamentoAtivo(clienteAtual);
 
     if (nome && cpf) {
       cpfPorCliente.set(normalizarChaveCliente(nome), cpf);
     }
+
+    if (nome && clienteAtivo) {
+      clientesAtivos.add(normalizarChaveCliente(nome));
+    }
+
+    clienteAtual.assinaturas?.forEach((assinatura) => {
+      const assinaturaId = Number(assinatura.id);
+
+      if (!Number.isFinite(assinaturaId)) {
+        return;
+      }
+
+      if (clienteAtivo) {
+        assinaturasAtivas.add(assinaturaId);
+      }
+
+      assinatura.pagamentos?.forEach((pagamento) => {
+        const pagamentoId = Number(pagamento.id);
+
+        if (Number.isFinite(pagamentoId)) {
+          assinaturaIdPorPagamento.set(pagamentoId, assinaturaId);
+        }
+      });
+    });
   });
 
-  return cpfPorCliente;
+  return {
+    assinaturasAtivas,
+    assinaturaIdPorPagamento,
+    clientesAtivos,
+    cpfPorCliente,
+    possuiClientes: true,
+  };
 };
 
 const normalizarCpfCliente = (
@@ -170,12 +318,21 @@ const normalizarCpfCliente = (
 
 const normalizarPagamento = (
   pagamento: ApiPagamento,
-  cpfPorCliente = new Map<string, string>(),
+  mapas: MapasClientesPagamentos = {
+    assinaturasAtivas: new Set<number>(),
+    assinaturaIdPorPagamento: new Map<number, number>(),
+    clientesAtivos: new Set<string>(),
+    cpfPorCliente: new Map<string, string>(),
+    possuiClientes: false,
+  },
 ): Pagamento => {
   return {
-    assinatura_id: normalizarAssinaturaId(pagamento),
+    assinatura_id: normalizarAssinaturaId(
+      pagamento,
+      mapas.assinaturaIdPorPagamento,
+    ),
     clienteNome: String(pagamento.cliente ?? ""),
-    cpfCliente: normalizarCpfCliente(pagamento, cpfPorCliente),
+    cpfCliente: normalizarCpfCliente(pagamento, mapas.cpfPorCliente),
     criado_em: normalizarCriadoEm(pagamento),
     data_pagamento: normalizarDataPagamento(pagamento),
     id: Number(pagamento.id),
@@ -188,12 +345,36 @@ const normalizarPagamento = (
   };
 };
 
+const isPagamentoDeClienteAtivo = (
+  pagamento: Pagamento,
+  mapas: MapasClientesPagamentos,
+) => {
+  if (!mapas.possuiClientes) {
+    return true;
+  }
+
+  if (pagamento.assinatura_id) {
+    return mapas.assinaturasAtivas.has(Number(pagamento.assinatura_id));
+  }
+
+  return mapas.clientesAtivos.has(normalizarChaveCliente(pagamento.clienteNome));
+};
+
 export const Pagamentos = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const statusUrlParam = searchParams.get("status");
+  const mesUrlParam = searchParams.get("mes");
+  const pagamentoUrlParam = searchParams.get("pagamento");
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [busca, setBusca] = useState("");
   const [statusFiltro, setStatusFiltro] =
-    useState<PaymentStatusFilter>("todos");
+    useState<PaymentStatusFilter>(() =>
+      getStatusFiltroFromParam(statusUrlParam),
+    );
+  const [mesFiltro, setMesFiltro] = useState<MonthFilter>(() =>
+    getMesFiltroFromParam(mesUrlParam),
+  );
   const [pagamentoConfirmando, setPagamentoConfirmando] = useState<Pagamento | null>(null);
   const [pagamentoVisualizando, setPagamentoVisualizando] = useState<Pagamento | null>(null);
   const { closeMenu, openId, toggleMenu } = useRowActionMenu<number>();
@@ -215,10 +396,12 @@ export const Pagamentos = () => {
         String(pagamento.id).includes(busca);
       const correspondeStatus =
         statusFiltro === "todos" || pagamento.status === statusFiltro;
+      const correspondeMes =
+        normalizarReferenciaMes(pagamento.referencia) === mesFiltro;
 
-      return correspondeBusca && correspondeStatus;
+      return correspondeBusca && correspondeStatus && correspondeMes;
     });
-  }, [pagamentos, busca, statusFiltro]);
+  }, [pagamentos, busca, statusFiltro, mesFiltro]);
 
   const {
     itensPaginados: pagamentosPaginados,
@@ -236,7 +419,7 @@ export const Pagamentos = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         setPagamentos([]);
         return;
       }
@@ -265,7 +448,7 @@ export const Pagamentos = () => {
           authErrorMessage.includes("access token") ||
           authErrorMessage.includes("refresh token")
         ) {
-          toast.error("Sessao expirada. Faca login novamente.");
+          toast.error("Sessão expirada. Faça login novamente.");
           setPagamentos([]);
           return;
         }
@@ -274,7 +457,7 @@ export const Pagamentos = () => {
       }
 
       if (!Array.isArray(data)) {
-        throw new Error("Resposta invalida ao buscar pagamentos");
+        throw new Error("Resposta inválida ao buscar pagamentos");
       }
 
       const clientesResponse = await clientesRequest;
@@ -282,17 +465,25 @@ export const Pagamentos = () => {
         clientesResponse && clientesResponse.ok
           ? await clientesResponse.text()
           : "";
-      const clientesData = clientesBody ? parseApiResponse(clientesBody) : [];
-      const cpfPorCliente = criarMapaCpfPorCliente(clientesData);
+      const clientesData = clientesBody ? parseApiResponse(clientesBody) : null;
+      const mapasClientesPagamentos =
+        criarMapasClientesPagamentos(clientesData);
 
       setPagamentos(
-        data.map((pagamento) =>
-          normalizarPagamento(pagamento as ApiPagamento, cpfPorCliente),
-        ),
+        data
+          .map((pagamento) =>
+            normalizarPagamento(
+              pagamento as ApiPagamento,
+              mapasClientesPagamentos,
+            ),
+          )
+          .filter((pagamento) =>
+            isPagamentoDeClienteAtivo(pagamento, mapasClientesPagamentos),
+          ),
       );
     } catch (error) {
       console.error(error);
-      toast.error("Nao foi possivel carregar os pagamentos.");
+      toast.error("Não foi possível carregar os pagamentos.");
     } finally {
       setIsLoading(false);
     }
@@ -303,15 +494,55 @@ export const Pagamentos = () => {
   }, []);
 
   useEffect(() => {
-    setPaginaAtual(1);
-    closeMenu();
-  }, [busca, statusFiltro, closeMenu, setPaginaAtual]);
+    setStatusFiltro(getStatusFiltroFromParam(statusUrlParam));
+  }, [statusUrlParam]);
 
-  const limparFiltros = () => {
-    setBusca("");
-    setStatusFiltro("todos");
+  useEffect(() => {
+    setMesFiltro(getMesFiltroFromParam(mesUrlParam));
+  }, [mesUrlParam]);
+
+  useEffect(() => {
+    const pagamentoId = Number(pagamentoUrlParam);
+
+    if (!Number.isFinite(pagamentoId)) {
+      return;
+    }
+
+    const pagamento = pagamentos.find(
+      (pagamentoAtual) => pagamentoAtual.id === pagamentoId,
+    );
+
+    if (!pagamento) {
+      return;
+    }
+
+    setPagamentoVisualizando((pagamentoAtual) =>
+      pagamentoAtual?.id === pagamento.id ? pagamentoAtual : pagamento,
+    );
+  }, [pagamentoUrlParam, pagamentos]);
+
+  useEffect(() => {
     setPaginaAtual(1);
     closeMenu();
+  }, [busca, statusFiltro, mesFiltro, closeMenu, setPaginaAtual]);
+
+  const handleStatusFiltroChange = (status: PaymentStatusFilter) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    nextParams.set("status", status);
+    nextParams.delete("pagamento");
+
+    setStatusFiltro(status);
+    setSearchParams(nextParams);
+  };
+
+  const handleMesFiltroChange = (mes: MonthFilter) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    nextParams.set("mes", mes);
+    nextParams.delete("pagamento");
+    setMesFiltro(mes);
+    setSearchParams(nextParams);
   };
 
   const abrirConfirmacaoPagamento = (pagamento: Pagamento) => {
@@ -320,8 +551,20 @@ export const Pagamentos = () => {
   };
 
   const abrirVisualizacaoPagamento = (pagamento: Pagamento) => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    nextParams.set("pagamento", String(pagamento.id));
     closeMenu();
+    setSearchParams(nextParams);
     setPagamentoVisualizando(pagamento);
+  };
+
+  const fecharVisualizacaoPagamento = () => {
+    const nextParams = new URLSearchParams(searchParams);
+
+    nextParams.delete("pagamento");
+    setSearchParams(nextParams);
+    setPagamentoVisualizando(null);
   };
 
   const confirmarPagamento = async (
@@ -335,12 +578,19 @@ export const Pagamentos = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         return;
       }
 
-      const assinaturaId = pagamento.assinatura_id ?? pagamento.id;
+      const assinaturaId = pagamento.assinatura_id;
       const observacao = obs || "Pagamento confirmado pela interface.";
+
+      if (!assinaturaId) {
+        toast.error(
+          "Não foi possível identificar a assinatura deste pagamento. Atualize a lista e tente novamente.",
+        );
+        return;
+      }
 
       const response = await fetch(
         `${API_URL}/assinaturas/${assinaturaId}/confirmar-pagamento`,
@@ -373,7 +623,7 @@ export const Pagamentos = () => {
           authErrorMessage.includes("access token") ||
           authErrorMessage.includes("refresh token")
         ) {
-          toast.error("Sessao expirada. Faca login novamente.");
+          toast.error("Sessão expirada. Faça login novamente.");
           return;
         }
 
@@ -389,7 +639,7 @@ export const Pagamentos = () => {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel confirmar o pagamento.",
+          : "Não foi possível confirmar o pagamento.",
       );
     }
   };
@@ -399,7 +649,7 @@ export const Pagamentos = () => {
       <ListPanel
         ariaLabel="Pagamentos"
         title="Lista de pagamentos"
-        description="Gerencie pagamentos e confirmacoes."
+        description="Gerencie pagamentos e confirmações."
         toolbar={
           <>
             <SearchInput
@@ -412,14 +662,16 @@ export const Pagamentos = () => {
               ariaLabel="Filtrar pagamentos por status"
               value={statusFiltro}
               options={paymentStatusFilterOptions}
-              onChange={setStatusFiltro}
+              onChange={handleStatusFiltroChange}
             />
 
-            {(busca.trim().length > 0 || statusFiltro !== "todos") && (
-              <ClearFiltersButton onClick={limparFiltros}>
-                Limpar filtros
-              </ClearFiltersButton>
-            )}
+            <FilterSelect
+              ariaLabel="Filtrar pagamentos por mês"
+              className="sm:w-44"
+              value={mesFiltro}
+              options={monthFilterOptions}
+              onChange={handleMesFiltroChange}
+            />
           </>
         }
         footer={
@@ -449,16 +701,16 @@ export const Pagamentos = () => {
                   Plano
                 </th>
                 <th className="hidden w-[13%] px-4 py-3 font-semibold lg:table-cell">
-                  Referencia
+                  Referência
                 </th>
                 <th className="hidden w-[11%] px-4 py-3 font-semibold xl:table-cell">
-                  Metodo
+                  Método
                 </th>
                 <th className="w-[28%] px-3 py-3 font-semibold sm:w-[18%] sm:px-4 md:w-[14%] xl:w-[12%]">
                   Status
                 </th>
                 <th className="w-[14%] px-2 py-3 text-right font-semibold sm:w-[12%] sm:px-4 md:w-[8%]">
-                  Acoes
+                  Ações
                 </th>
               </tr>
             </thead>
@@ -501,7 +753,7 @@ export const Pagamentos = () => {
       {pagamentoVisualizando && (
         <VisualizarPagamentoModal
           pagamento={pagamentoVisualizando}
-          onClose={() => setPagamentoVisualizando(null)}
+          onClose={fecharVisualizacaoPagamento}
         />
       )}
     </>

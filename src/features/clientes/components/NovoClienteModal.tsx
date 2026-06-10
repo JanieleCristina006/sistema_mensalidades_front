@@ -6,14 +6,15 @@ import { toast } from "react-toastify";
 import { clienteSchema } from "../schemas/clienteSchema";
 
 import type { NovoCliente, PlanoAssinatura } from "../types/clientes";
-import { getAuthToken } from "../utils/authToken";
-import { ensureCanMutate } from "../utils/guestAccess";
+import { getAuthToken } from "../../../utils/authToken";
+import { ensureCanMutate } from "../../../utils/guestAccess";
 
-import { ModalActions } from "./ui/ModalActions";
-import { ModalShell } from "./ui/ModalShell";
+import { ModalActions } from "../../../components/ui/ModalActions";
+import { ModalShell } from "../../../components/ui/ModalShell";
 
 type NovoClienteModalProps = {
   onClose: () => void;
+  onClienteCriado: () => Promise<void> | void;
   planos: PlanoAssinatura[];
 };
 
@@ -26,11 +27,16 @@ const clienteInicial: NovoCliente = {
 
 export const NovoClienteModal = ({
   onClose,
+  onClienteCriado,
   planos,
 }: NovoClienteModalProps) => {
   const [cliente, setCliente] = useState<NovoCliente>(clienteInicial);
   const [planoId, setPlanoId] = useState(planos[0]?.id ?? 0);
   const [loading, setLoading] = useState(false);
+  const isFormValid = clienteSchema.safeParse({
+    ...cliente,
+    planoId,
+  }).success;
 
   const setField = (field: keyof NovoCliente, value: string) => {
     setCliente((prev) => ({
@@ -42,7 +48,7 @@ export const NovoClienteModal = ({
   const salvarCliente = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (planoId === 0 || loading) return;
+    if (!isFormValid || loading) return;
 
     if (!ensureCanMutate()) return;
 
@@ -95,6 +101,8 @@ export const NovoClienteModal = ({
       setCliente(clienteInicial);
       setPlanoId(planos[0]?.id ?? 0);
 
+      await onClienteCriado();
+
       onClose();
     } catch (error) {
       console.error(error);
@@ -119,6 +127,9 @@ export const NovoClienteModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Nome completo
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -135,6 +146,9 @@ export const NovoClienteModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Email
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -151,10 +165,14 @@ export const NovoClienteModal = ({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               CPF
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <IMaskInput
               mask="000.000.000-00"
+              required
               placeholder="000.000.000-00"
               value={cliente.cpf}
               onAccept={(value) => setField("cpf", value)}
@@ -167,10 +185,14 @@ export const NovoClienteModal = ({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Telefone
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <IMaskInput
               mask="(00) 00000-0000"
+              required
               placeholder="(00) 00000-0000"
               value={cliente.telefone}
               onAccept={(value) => setField("telefone", value)}
@@ -183,6 +205,9 @@ export const NovoClienteModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Plano
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <div className="relative">
@@ -214,7 +239,7 @@ export const NovoClienteModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar cliente"}
-          disabled={planoId === 0 || loading}
+          disabled={loading || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

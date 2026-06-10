@@ -9,10 +9,10 @@ import type {
 } from "../types/clientes";
 
 import { clienteEditSchema } from "../schemas/clienteEditSchema";
-import { ensureCanMutate } from "../utils/guestAccess";
+import { ensureCanMutate } from "../../../utils/guestAccess";
 
-import { ModalActions } from "./ui/ModalActions";
-import { ModalShell } from "./ui/ModalShell";
+import { ModalActions } from "../../../components/ui/ModalActions";
+import { ModalShell } from "../../../components/ui/ModalShell";
 
 type EditarClienteModalProps = {
   cliente: ClienteComStatusAssinatura;
@@ -33,9 +33,12 @@ export const EditarClienteModal = ({
   });
 
   const [loading, setLoading] = useState(false);
+  const isFormValid = clienteEditSchema.safeParse(dadosCliente).success;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!isFormValid || loading) return;
 
     if (!ensureCanMutate()) return;
 
@@ -81,6 +84,9 @@ export const EditarClienteModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Nome completo
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -103,6 +109,9 @@ export const EditarClienteModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Email
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -125,10 +134,14 @@ export const EditarClienteModal = ({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               CPF
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <IMaskInput
               mask="000.000.000-00"
+              required
               value={dadosCliente.cpf}
               onAccept={(value) =>
                 setDadosCliente((prev) => ({
@@ -146,10 +159,14 @@ export const EditarClienteModal = ({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Telefone
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <IMaskInput
               mask="(00) 00000-0000"
+              required
               value={dadosCliente.telefone}
               onAccept={(value) =>
                 setDadosCliente((prev) => ({
@@ -167,7 +184,7 @@ export const EditarClienteModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar alterações"}
-          disabled={loading}
+          disabled={loading || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

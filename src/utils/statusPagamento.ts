@@ -40,6 +40,6 @@ export const pagamentoStatusStyle: Record<
 };
 
 export const metodoPagamentoLabel: Record<PaymentMethod, string> = {
-  CREDIT_CARD: "Cartao",
+  CREDIT_CARD: "Cartão",
   PIX: "PIX",
 };

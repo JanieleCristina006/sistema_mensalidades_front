@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Check, Eye, EyeOff, Image, ShieldPlus } from "lucide-react";
 import { toast } from "react-toastify";
 
+import { novoAdministradorSchema } from "../schemas/formSchemas";
 import type { AdministradorFormData } from "../types/administradores";
 import { ensureCanMutate } from "../utils/guestAccess";
 
@@ -28,6 +29,8 @@ export const NovoAdministradorModal = ({
   const [loading, setLoading] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState("");
+  const isFormValid =
+    novoAdministradorSchema.safeParse(administrador).success;
 
   useEffect(() => {
     if (!(administrador.avatar instanceof File)) {
@@ -58,7 +61,7 @@ export const NovoAdministradorModal = ({
   const salvarAdministrador = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (loading) return;
+    if (!isFormValid || loading) return;
 
     if (!ensureCanMutate()) return;
 
@@ -102,6 +105,9 @@ export const NovoAdministradorModal = ({
           <label className="flex cursor-pointer flex-col items-center gap-3 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Foto de perfil
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -135,6 +141,9 @@ export const NovoAdministradorModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Nome completo
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -150,6 +159,9 @@ export const NovoAdministradorModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Email
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -165,6 +177,9 @@ export const NovoAdministradorModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Senha
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <div className="relative">
@@ -198,7 +213,7 @@ export const NovoAdministradorModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar administrador"}
-          disabled={loading}
+          disabled={loading || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

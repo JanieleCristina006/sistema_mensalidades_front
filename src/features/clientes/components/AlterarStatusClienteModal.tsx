@@ -9,11 +9,11 @@ import {
 import { toast } from "react-toastify";
 
 import type { ClienteComStatusAssinatura } from "../types/clientes";
-import { getAuthToken } from "../utils/authToken";
-import { ensureCanMutate } from "../utils/guestAccess";
+import { getAuthToken } from "../../../utils/authToken";
+import { ensureCanMutate } from "../../../utils/guestAccess";
 
-import { ModalActions } from "./ui/ModalActions";
-import { ModalShell } from "./ui/ModalShell";
+import { ModalActions } from "../../../components/ui/ModalActions";
+import { ModalShell } from "../../../components/ui/ModalShell";
 
 type AlterarStatusClienteModalProps = {
   cliente: ClienteComStatusAssinatura;
@@ -85,7 +85,7 @@ export const AlterarStatusClienteModal = ({
         if (!response.ok) {
           toast.error(
             clienteAtivo
-              ? "Erro ao desativar cliente"
+              ? "Erro ao inativar cliente"
               : "Erro ao ativar cliente"
           );
 
@@ -94,7 +94,7 @@ export const AlterarStatusClienteModal = ({
 
         toast.success(
           clienteAtivo
-            ? "Cliente desativado com sucesso!"
+            ? "Cliente inativado com sucesso!"
             : "Cliente ativado com sucesso!"
         );
 
@@ -109,7 +109,7 @@ export const AlterarStatusClienteModal = ({
 
         toast.error(
           clienteAtivo
-            ? "Erro inesperado ao desativar cliente"
+            ? "Erro inesperado ao inativar cliente"
             : "Erro inesperado ao ativar cliente"
         );
       } finally {
@@ -121,13 +121,13 @@ export const AlterarStatusClienteModal = ({
     <ModalShell
       title={
         clienteAtivo
-          ? "Desativar cliente"
+          ? "Inativar cliente"
           : "Ativar cliente"
       }
       titleId="alterar-status-cliente-title"
       description={
         clienteAtivo
-          ? "Confirme a desativação do cliente."
+          ? "Confirme a inativação do cliente."
           : "Confirme a ativação do cliente."
       }
       icon={AlertTriangle}
@@ -194,10 +194,10 @@ export const AlterarStatusClienteModal = ({
         confirmLabel={
           loading
             ? clienteAtivo
-              ? "Desativando..."
+              ? "Inativando..."
               : "Ativando..."
             : clienteAtivo
-              ? "Desativar cliente"
+              ? "Inativar cliente"
               : "Ativar cliente"
         }
         confirmTone={

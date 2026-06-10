@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { LayoutDashboard, Menu, Moon, Sun } from "lucide-react";
+import { CircleAlert, LayoutDashboard, Menu, Moon, Sun } from "lucide-react";
 
 import { Sidebar } from "../components/Sidebar";
 import { getInitials } from "../components/ui/AvatarInitials";
 import { useTheme } from "../context/ThemeContext";
-import { getAuthUser } from "../utils/authToken";
+import { getAuthUser, isGuestUser } from "../utils/authToken";
+import { READ_ONLY_VISITOR_MESSAGE } from "../utils/guestAccess";
 
 type Props = {
   children: React.ReactNode;
@@ -18,6 +19,7 @@ const pageTitles: Record<string, string> = {
   "/assinaturas": "Assinaturas",
   "/pagamentos": "Pagamentos",
   "/administradores": "Administradores",
+  "/minha-conta": "Minha conta",
 };
 
 const getFirstText = (...values: Array<string | null | undefined>) =>
@@ -98,20 +100,25 @@ export const MainLayout = ({ children }: Props) => {
 
   const location = useLocation();
   const authUser = getAuthUser();
+  const isGuest = isGuestUser();
 
   const currentTitle =
     pageTitles[location.pathname] || "Dashboard";
   const adminName =
-    getFirstText(authUser?.nome, authUser?.name) ||
-    authUser?.email?.split("@")[0] ||
-    "Administrador";
-  const adminAvatar = getFirstText(
-    authUser?.avatar,
-    authUser?.foto,
-    authUser?.imagem,
-    authUser?.photo,
-  );
-  const adminRole = formatUserRole(authUser?.role);
+    isGuest
+      ? "Visitante"
+      : getFirstText(authUser?.nome, authUser?.name) ||
+        authUser?.email?.split("@")[0] ||
+        "Administrador";
+  const adminAvatar = isGuest
+    ? ""
+    : getFirstText(
+        authUser?.avatar,
+        authUser?.foto,
+        authUser?.imagem,
+        authUser?.photo,
+      );
+  const adminRole = isGuest ? "" : formatUserRole(authUser?.role);
   const welcomeMessage = `${getGreeting()}, ${getFirstName(adminName)}`;
   const todayLabel = getTodayLabel();
 
@@ -186,9 +193,11 @@ export const MainLayout = ({ children }: Props) => {
                 <p className="text-sm font-semibold text-(--color-text-primary)">
                   {adminName}
                 </p>
-                <p className="text-xs font-medium text-(--color-text-secondary)">
-                  {adminRole}
-                </p>
+                {adminRole ? (
+                  <p className="text-xs font-medium text-(--color-text-secondary)">
+                    {adminRole}
+                  </p>
+                ) : null}
               </div>
 
               <HeaderAvatar avatar={adminAvatar} name={adminName} />
@@ -197,6 +206,18 @@ export const MainLayout = ({ children }: Props) => {
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[var(--color-background)]">
+          {isGuest ? (
+            <div className="border-b border-[color-mix(in_srgb,var(--color-warning)_28%,var(--color-border))] bg-[color-mix(in_srgb,var(--color-warning)_12%,var(--color-surface))] px-3 py-3 text-[var(--color-text-primary)] sm:px-5">
+              <div className="flex items-start gap-3 text-sm font-medium">
+                <CircleAlert
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-warning)]"
+                  aria-hidden="true"
+                />
+                <p>{READ_ONLY_VISITOR_MESSAGE}</p>
+              </div>
+            </div>
+          ) : null}
+
           {children}
         </div>
       </main>

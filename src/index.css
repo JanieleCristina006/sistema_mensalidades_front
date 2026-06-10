@@ -4,87 +4,99 @@
 :root {
   color-scheme: light;
 
-  /* Primary */
+  /* Brand / Primary - Azul Profissional */
   --color-primary: #2563EB;
   --color-primary-dark: #1D4ED8;
   --color-primary-light: #60A5FA;
   --color-primary-soft: #DBEAFE;
 
   /* Accent */
-  --color-accent: #06B6D4;
-  --color-accent-soft: #CFFAFE;
+  --color-accent: #C2410C;
+  --color-accent-soft: #FFEDD5;
 
-  /* Backgrounds */
-  --color-background: #EEF2FF;
+  /* Background */
+  --color-background: #EEF3FA;
   --color-surface: #FFFFFF;
-  --color-border: #CBD5E1;
+  --color-surface-secondary: #F1F5F9;
 
   /* Text */
   --color-text-primary: #0F172A;
   --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+
+  /* Border */
+  --color-border: #D7E0EA;
 
   /* Status */
-  --color-success: #22C55E;
-  --color-warning: #F59E0B;
-  --color-error: #EF4444;
-  --color-info: #0EA5E9;
+  --color-success: #15803D;
+  --color-warning: #D97706;
+  --color-error: #B91C1C;
+  --color-info: #2563EB;
 
   /* Sidebar */
-  --color-sidebar-start: #020617;
-  --color-sidebar-end: #0F172A;
-  --color-sidebar-active: linear-gradient(135deg, #2563EB, #06B6D4);
+  --color-sidebar: #0B1220;
+  --color-sidebar-hover: #111C33;
+  --color-sidebar-active: #2563EB;
+  --color-sidebar-start: var(--color-sidebar);
+  --color-sidebar-end: var(--color-sidebar-hover);
   --color-sidebar-muted: #94A3B8;
 
   /* Cards */
-  --color-card-hover: #E0E7FF;
-  --color-card-shadow: rgba(37, 99, 235, 0.08);
+  --color-card-hover: #EFF6FF;
+  --color-card-shadow: rgba(15, 23, 42, 0.12);
 
   /* Inputs */
-  --color-input: #F8FAFC;
-  --color-ring: rgba(37, 99, 235, 0.35);
+  --color-input: #FFFFFF;
+  --color-ring: rgba(37, 99, 235, 0.25);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Primary */
-  --color-primary: #3B82F6;
+  /* Primary - Azul no dark */
+  --color-primary: #60A5FA;
   --color-primary-dark: #2563EB;
   --color-primary-light: #93C5FD;
-  --color-primary-soft: rgba(59, 130, 246, 0.16);
+  --color-primary-soft: rgba(96, 165, 250, 0.16);
 
   /* Accent */
-  --color-accent: #22D3EE;
-  --color-accent-soft: rgba(34, 211, 238, 0.15);
+  --color-accent: #FB923C;
+  --color-accent-soft: rgba(251, 146, 60, 0.16);
 
   /* Backgrounds */
-  --color-background: #020617;
-  --color-surface: #0F172A;
-  --color-border: #1E293B;
+  --color-background: #050B16;
+  --color-surface: #0B1220;
+  --color-surface-secondary: #111C33;
 
   /* Text */
   --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;
+
+  /* Border */
+  --color-border: #22304A;
 
   /* Status */
-  --color-success: #4ADE80;
-  --color-warning: #FBBF24;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
   --color-error: #F87171;
-  --color-info: #38BDF8;
+  --color-info: #93C5FD;
 
   /* Sidebar */
-  --color-sidebar-start: #01040B;
-  --color-sidebar-end: #0F172A;
-  --color-sidebar-active: linear-gradient(135deg, #2563EB, #06B6D4);
-  --color-sidebar-muted: #64748B;
+  --color-sidebar: #030712;
+  --color-sidebar-hover: #0B1220;
+  --color-sidebar-active: #60A5FA;
+  --color-sidebar-start: var(--color-sidebar);
+  --color-sidebar-end: var(--color-sidebar-hover);
+  --color-sidebar-muted: #94A3B8;
 
   /* Cards */
-  --color-card-hover: #172554;
-  --color-card-shadow: rgba(37, 99, 235, 0.2);
+  --color-card-hover: var(--color-surface-secondary);
+  --color-card-shadow: rgba(0, 0, 0, 0.36);
 
   /* Inputs */
-  --color-input: #111827;
-  --color-ring: rgba(59, 130, 246, 0.4);
+  --color-input: #0F172A;
+  --color-ring: rgba(96, 165, 250, 0.34);
 }
 
 body {

@@ -1,7 +1,4 @@
 import {
-  ClearFiltersButton,
-} from "./ui/ClearFiltersButton";
-import {
   FilterSelect,
   type FilterOption,
 } from "./ui/FilterSelect";
@@ -11,7 +8,6 @@ import type { StatusPlanoFiltro } from "../types/planos";
 type PlanosFiltroProps = {
   busca: string;
   onBuscaChange: (busca: string) => void;
-  onLimparFiltros: () => void;
   onStatusPlanoChange: (status: StatusPlanoFiltro) => void;
   statusPlano: StatusPlanoFiltro;
 };
@@ -26,12 +22,9 @@ const statusOptions: FilterOption<StatusPlanoFiltro>[] = [
 export const PlanosFiltro = ({
   busca,
   onBuscaChange,
-  onLimparFiltros,
   onStatusPlanoChange,
   statusPlano,
 }: PlanosFiltroProps) => {
-  const possuiFiltros = busca.trim().length > 0 || statusPlano !== "todos";
-
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <SearchInput
@@ -46,10 +39,6 @@ export const PlanosFiltro = ({
         options={statusOptions}
         onChange={onStatusPlanoChange}
       />
-
-      {possuiFiltros && (
-        <ClearFiltersButton onClick={onLimparFiltros} />
-      )}
     </div>
   );
 };

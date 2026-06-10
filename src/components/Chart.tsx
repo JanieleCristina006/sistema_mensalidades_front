@@ -108,9 +108,9 @@ export const Grafico = ({ data, isLoading = false }: GraficoProps) => {
             onChange={(event) => setPeriod(event.target.value as PeriodFilter)}
             className="h-9 rounded-lg border border-(--color-border) bg-(--color-background) px-3 text-sm font-semibold text-(--color-text-primary) outline-none transition-colors focus:border-(--color-primary)"
           >
-            <option value="3">Ultimos 3 meses</option>
-            <option value="6">Ultimos 6 meses</option>
-            <option value="12">Ultimos 12 meses</option>
+            <option value="3">Últimos 3 meses</option>
+            <option value="6">Últimos 6 meses</option>
+            <option value="12">Últimos 12 meses</option>
           </select>
         </label>
       </div>

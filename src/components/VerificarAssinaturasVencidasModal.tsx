@@ -22,8 +22,8 @@ export const VerificarAssinaturasVencidasModal = ({
     >
       <div className="p-4">
         <p className="text-sm text-[var(--color-text-secondary)]">
-          A documentacao expõe uma rotina para verificar assinaturas
-          vencidas. Nesta interface, a acao apenas simula a atualizacao
+          A documentação expõe uma rotina para verificar assinaturas
+          vencidas. Nesta interface, a ação apenas simula a atualização
           de status no estado local da pagina.
         </p>
       </div>

@@ -183,7 +183,7 @@ export const Administradores = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         setAdministradores([]);
         return;
       }
@@ -212,7 +212,7 @@ export const Administradores = () => {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel carregar os administradores.",
+          : "Não foi possível carregar os administradores.",
       );
     } finally {
       setIsLoading(false);
@@ -291,7 +291,7 @@ export const Administradores = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         return;
       }
 
@@ -330,7 +330,7 @@ export const Administradores = () => {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel criar o administrador.",
+          : "Não foi possível criar o administrador.",
       );
       throw error;
     }
@@ -346,11 +346,11 @@ export const Administradores = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         return;
       }
 
-      const response = await fetch(`${API_URL}/admins/${administradorId}`, {
+      const response = await fetch(`${API_URL}//admins/${administradorId}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -399,7 +399,7 @@ export const Administradores = () => {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel atualizar o administrador.",
+          : "Não foi possível atualizar o administrador.",
       );
       throw error;
     }
@@ -412,7 +412,7 @@ export const Administradores = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         return;
       }
 
@@ -437,14 +437,14 @@ export const Administradores = () => {
         adminsAtuais.filter((admin) => admin.id !== administradorId),
       );
 
-      toast.success("Administrador excluido com sucesso!");
+      toast.success("Administrador excluído com sucesso!");
       setAdminExcluindo(null);
     } catch (error) {
       console.error(error);
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel excluir o administrador.",
+          : "Não foi possível excluir o administrador.",
       );
       throw error;
     }
@@ -496,7 +496,7 @@ export const Administradores = () => {
                   Criado em
                 </th>
                 <th className="w-[22%] px-2 py-3 text-right font-semibold md:w-[12%] md:px-4">
-                  Acoes
+                  Ações
                 </th>
               </tr>
             </thead>

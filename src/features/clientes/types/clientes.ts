@@ -1,3 +1,5 @@
+import type { PaymentMethod, PaymentStatus } from "../../../types/pagamentos";
+
 export type StatusAssinatura =
   | "ACTIVE"
   | "CANCELLED"
@@ -26,6 +28,20 @@ export type PlanoAssinatura = {
   preco?: number | string;
 };
 
+export type PagamentoCliente = {
+  assinatura_id?: number | string | null;
+  criado_em?: string | null;
+  data_pagamento?: string | null;
+  id: number | string;
+  metodo: PaymentMethod | string | null;
+  obs?: string | null;
+  pago_em?: string | null;
+  referencia_ano?: number | string | null;
+  referencia_mes?: number | string | null;
+  status: PaymentStatus | string;
+  valor: number | string;
+};
+
 export type AssinaturaCliente = {
   id: number;
 
@@ -44,6 +60,8 @@ export type AssinaturaCliente = {
   criado_em: string;
 
   atualizado_em: string;
+
+  pagamentos?: PagamentoCliente[];
 
   plano: PlanoAssinatura;
 };

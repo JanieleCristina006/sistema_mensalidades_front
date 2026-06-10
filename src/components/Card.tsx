@@ -1,18 +1,22 @@
 import type { ReactNode } from "react";
 import {
   AlertCircle,
+  ArrowUpRight,
   CreditCard,
   DollarSign,
+  PackageCheck,
   Users,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
-type CardTone = "primary" | "success" | "warning" | "info";
+type CardTone = "primary" | "success" | "warning" | "info" | "plans";
 
 type CardProps = {
   title: string;
   value: string;
   description?: string;
   tone?: CardTone;
+  to?: string;
 };
 
 const toneStyles: Record<
@@ -53,6 +57,13 @@ const toneStyles: Record<
     iconColor: "#EEF6FF",
     icon: <DollarSign size={18} strokeWidth={2.2} />,
   },
+  plans: {
+    gradient: "linear-gradient(135deg, #4F6F52 0%, #1F3D2D 100%)",
+    glow: "rgba(134, 190, 121, 0.24)",
+    iconBg: "rgba(255,255,255,0.14)",
+    iconColor: "#F0FFF0",
+    icon: <PackageCheck size={18} strokeWidth={2.2} />,
+  },
 };
 
 export const Card = ({
@@ -60,16 +71,16 @@ export const Card = ({
   value,
   description,
   tone = "primary",
+  to,
 }: CardProps) => {
   const colors = toneStyles[tone];
-
-  return (
-    <div
-      className="relative min-h-25 min-w-0 overflow-hidden rounded-xl px-4 py-3 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
-      style={{
-        background: colors.gradient,
-      }}
-    >
+  const cardClassName =
+    "group relative block min-h-25 min-w-0 overflow-hidden rounded-xl px-4 py-3 text-left no-underline shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] focus:ring-offset-2 focus:ring-offset-[var(--color-background)]";
+  const cardStyle = {
+    background: colors.gradient,
+  };
+  const cardContent = (
+    <>
       <div
         className="absolute -right-10 -top-10 h-24 w-24 rounded-full blur-2xl"
         style={{
@@ -95,10 +106,23 @@ export const Card = ({
             </p>
           </div>
 
-          {description && (
-            <span className="shrink-0 text-xs font-semibold text-white/75">
-              {description}
-            </span>
+          {(description || to) && (
+            <div className="flex shrink-0 items-center gap-1.5">
+              {description && (
+                <span className="text-xs font-semibold text-white/75">
+                  {description}
+                </span>
+              )}
+
+              {to && (
+                <span
+                  className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white/85 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                >
+                  <ArrowUpRight size={14} strokeWidth={2.4} />
+                </span>
+              )}
+            </div>
           )}
         </div>
 
@@ -108,6 +132,28 @@ export const Card = ({
           </h2>
         </div>
       </div>
+    </>
+  );
+
+  if (to) {
+    return (
+      <Link
+        to={to}
+        aria-label={`Abrir ${title}`}
+        className={cardClassName}
+        style={cardStyle}
+      >
+        {cardContent}
+      </Link>
+    );
+  }
+
+  return (
+    <div
+      className={cardClassName}
+      style={cardStyle}
+    >
+      {cardContent}
     </div>
   );
 };

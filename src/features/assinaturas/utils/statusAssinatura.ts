@@ -1,4 +1,4 @@
-import type { StatusAssinatura } from "../types/clientes";
+import type { StatusAssinatura } from "../types/assinaturas";
 
 type StatusAssinaturaVisual = StatusAssinatura | "SEM_ASSINATURA";
 

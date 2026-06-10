@@ -92,7 +92,7 @@ export const PagamentoTableRow = ({
 
       <td className="px-2 py-3 text-right sm:px-4">
         <ActionMenu
-          ariaLabel={`Abrir acoes do pagamento de ${pagamento.clienteNome}`}
+          ariaLabel={`Abrir ações do pagamento de ${pagamento.clienteNome}`}
           isOpen={isMenuOpen}
           menuClassName="w-56"
           onToggle={onToggleMenu}

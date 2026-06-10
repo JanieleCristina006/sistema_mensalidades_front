@@ -4,23 +4,27 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import background from "../assets/background.jpg";
+import { recuperarSenhaSchema } from "../schemas/formSchemas";
 
 const API_URL =
   "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 const successMessage =
-  "Se o email existir em nossa base, enviaremos as instrucoes de recuperacao.";
+  "Se o email existir em nossa base, enviaremos as instruções de recuperação.";
 
 export const RecuperarSenha = () => {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
+  const isFormValid = recuperarSenhaSchema.safeParse({ email }).success;
 
   const enviarRecuperacao = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (loading) return;
+
+    if (!isFormValid) return;
 
     try {
       setLoading(true);
@@ -37,14 +41,14 @@ export const RecuperarSenha = () => {
       });
 
       if (!response.ok && response.status >= 500) {
-        throw new Error("Erro ao solicitar recuperacao de senha.");
+        throw new Error("Erro ao solicitar recuperação de senha.");
       }
 
       setMessage(successMessage);
       toast.success(successMessage);
     } catch (error) {
       console.error("Erro:", error);
-      toast.error("Nao foi possivel enviar o email de recuperacao.");
+      toast.error("Não foi possível enviar o email de recuperação.");
     } finally {
       setLoading(false);
     }
@@ -65,7 +69,7 @@ export const RecuperarSenha = () => {
         />
 
         <div className="absolute inset-0 bg-linear-to-br from-(--color-sidebar-start)/95 via-(--color-sidebar-start)/80 to-(--color-primary)/70" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(99,215,198,0.18),transparent_35%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(20,184,166,0.18),transparent_35%)]" />
 
         <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-between p-8 xl:p-12">
           <div>
@@ -78,7 +82,7 @@ export const RecuperarSenha = () => {
             </h1>
 
             <p className="mt-4 max-w-md text-base leading-7 text-slate-200 xl:mt-6 xl:text-lg">
-              Informe seu email para receber as instrucoes de redefinicao da
+              Informe seu email para receber as instruções de redefinição da
               senha.
             </p>
           </div>
@@ -107,7 +111,7 @@ export const RecuperarSenha = () => {
 
             <p className="mt-2 text-sm leading-6 text-(--color-text-secondary) sm:mt-3 sm:text-base sm:leading-7 lg:mt-4">
               Digite o email da sua conta administrativa para solicitar a
-              recuperacao.
+              recuperação.
             </p>
           </div>
 
@@ -143,11 +147,11 @@ export const RecuperarSenha = () => {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !isFormValid}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) text-sm font-bold text-white shadow-(--color-ring) transition-all hover:-translate-y-px hover:bg-(--color-primary-dark) active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 sm:h-14 sm:rounded-2xl"
             >
               <Send className="h-5 w-5" aria-hidden="true" />
-              {loading ? "Enviando..." : "Enviar email de recuperacao"}
+              {loading ? "Enviando..." : "Enviar email de recuperação"}
             </button>
           </form>
         </div>

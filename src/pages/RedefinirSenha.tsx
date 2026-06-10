@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import background from "../assets/background.jpg";
+import { redefinirSenhaSchema } from "../schemas/formSchemas";
 
 const API_URL =
   "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
@@ -44,19 +45,26 @@ export const RedefinirSenha = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
   const navigate = useNavigate();
+  const isFormValid = redefinirSenhaSchema.safeParse({
+    confirmarSenha,
+    novaSenha,
+    token,
+  }).success;
 
   const redefinirSenha = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (loading) return;
 
+    if (!isFormValid) return;
+
     if (!token.trim()) {
-      toast.error("Informe o token de recuperacao.");
+      toast.error("Informe o token de recuperação.");
       return;
     }
 
     if (novaSenha !== confirmarSenha) {
-      toast.error("As senhas nao conferem.");
+      toast.error("As senhas não conferem.");
       return;
     }
 
@@ -80,11 +88,11 @@ export const RedefinirSenha = () => {
 
       if (!response.ok) {
         throw new Error(
-          getApiErrorMessage(data, "Nao foi possivel redefinir a senha."),
+          getApiErrorMessage(data, "Não foi possível redefinir a senha."),
         );
       }
 
-      const message = "Senha redefinida com sucesso. Voce ja pode entrar.";
+      const message = "Senha redefinida com sucesso. Você já pode entrar.";
 
       setSuccess(message);
       setNovaSenha("");
@@ -95,7 +103,7 @@ export const RedefinirSenha = () => {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel redefinir a senha.",
+          : "Não foi possível redefinir a senha.",
       );
     } finally {
       setLoading(false);
@@ -111,7 +119,7 @@ export const RedefinirSenha = () => {
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-[rgba(9,17,32,0.68)]" />
+        <div className="absolute inset-0 bg-[rgba(17,19,21,0.68)]" />
 
         <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-12">
           <div className="flex items-center gap-3 text-white">
@@ -128,7 +136,7 @@ export const RedefinirSenha = () => {
             </h1>
 
             <p className="mt-4 text-sm leading-6 text-slate-200 xl:text-base">
-              Use o token enviado por email para concluir a redefinicao.
+              Use o token enviado por email para concluir a redefinição.
             </p>
           </div>
         </div>
@@ -155,7 +163,7 @@ export const RedefinirSenha = () => {
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-(--color-text-secondary)">
-              Informe sua nova senha para finalizar a recuperacao.
+              Informe sua nova senha para finalizar a recuperação.
             </p>
           </div>
 
@@ -245,7 +253,7 @@ export const RedefinirSenha = () => {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !isFormValid}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-(--color-primary) text-sm font-bold text-white shadow-(--color-ring) transition-all hover:-translate-y-px hover:bg-(--color-primary-dark) active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <Check className="h-5 w-5" aria-hidden="true" />

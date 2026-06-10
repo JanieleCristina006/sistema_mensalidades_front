@@ -9,6 +9,7 @@ import {
   DollarSign,
   ShieldCheck,
   LogOut,
+  UserCog,
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -29,7 +30,7 @@ export const Sidebar = ({
 
   const handleLogout = () => {
     clearAuthToken();
-    toast.success("Sessao encerrada com sucesso.");
+    toast.success("Sessão encerrada com sucesso.");
     navigate("/", { replace: true });
   };
 
@@ -50,19 +51,24 @@ export const Sidebar = ({
       icon: Package,
     },
     {
-      path: "/assinaturas",
-      label: "Assinaturas",
-      icon: CreditCard,
-    },
-    {
       path: "/pagamentos",
       label: "Pagamentos",
       icon: DollarSign,
     },
     {
+      path: "/assinaturas",
+      label: "Assinaturas",
+      icon: CreditCard,
+    },
+    {
       path: "/administradores",
       label: "Administradores",
       icon: ShieldCheck,
+    },
+    {
+      path: "/minha-conta",
+      label: "Minha conta",
+      icon: UserCog,
     },
   ];
 
@@ -103,7 +109,7 @@ export const Sidebar = ({
               onClick={onToggle}
               className={`h-9 w-9 rounded-lg flex items-center justify-center ${
                 isOpen
-                  ? "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
+                  ? "text-(--color-sidebar-muted) hover:bg-(--color-sidebar-hover) hover:text-white"
                   : "bg-white/15 text-white hover:bg-white/20"
               }`}
             >
@@ -135,7 +141,7 @@ export const Sidebar = ({
                     `flex w-full items-center gap-3 p-2 rounded-lg text-left transition-colors ${
                       isActive
                         ? "bg-(--color-sidebar-active) text-white shadow-sm"
-                        : "text-(--color-sidebar-muted) hover:bg-white/10 hover:text-white"
+                        : "text-(--color-sidebar-muted) hover:bg-(--color-sidebar-hover) hover:text-white"
                     }`
                   }
                 >

@@ -9,12 +9,27 @@ import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
 
 import type { Plano } from "../types/planos";
+import { editarPlanoSchema } from "../schemas/formSchemas";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 type EditarPlanoModalProps = {
   onClose: () => void;
   plano: Plano;
   onSalvar: (planoId: number, formData: FormData) => Promise<Plano | void>;
+};
+
+const normalizarPrecoParaCampo = (preco: Plano["preco"]) => {
+  const precoTexto = String(preco ?? "").trim();
+
+  if (!precoTexto) {
+    return "";
+  }
+
+  const precoSemMoeda = precoTexto.replace(/[^\d,.-]/g, "");
+
+  return precoSemMoeda.includes(",")
+    ? precoSemMoeda.replace(/\./g, "").replace(",", ".")
+    : precoSemMoeda;
 };
 
 export const EditarPlanoModal = ({
@@ -32,13 +47,14 @@ export const EditarPlanoModal = ({
     banner: null,
     bannerPreview: "",
   });
+  const isFormValid = editarPlanoSchema.safeParse(dadosPlano).success;
 
   // 🔥 garante sync quando abrir modal
   useEffect(() => {
     setDadosPlano({
       nome: plano.nome ?? "",
       descricao: plano.descricao ?? "",
-      preco: String(plano.preco ?? ""),
+      preco: normalizarPrecoParaCampo(plano.preco),
       status: plano.status ?? null,
       banner: null,
       bannerPreview: plano.banner ?? "",
@@ -47,6 +63,8 @@ export const EditarPlanoModal = ({
 
   const salvarPlano = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!isFormValid || carregando) return;
 
     if (!ensureCanMutate()) return;
 
@@ -100,7 +118,7 @@ export const EditarPlanoModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={carregando ? "Salvando..." : "Salvar alterações"}
-          disabled={carregando}
+          disabled={carregando || !isFormValid}
           loading={carregando}
           onCancel={onClose}
         />

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Check, Package } from "lucide-react";
-import { IMaskInput } from "react-imask";
+import { NumericFormat } from "react-number-format";
 import { toast } from "react-toastify";
 
+import { novoPlanoSchema } from "../schemas/formSchemas";
 import type { NovoPlano } from "../types/planos";
 import { getAuthToken } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
@@ -28,6 +29,10 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
   const [bannerFile, setBannerFile] = useState<File | null>(null);
 
   const [loading, setLoading] = useState(false);
+  const isFormValid = novoPlanoSchema.safeParse({
+    ...plano,
+    banner: bannerFile,
+  }).success;
 
   const setField = (field: keyof NovoPlano, value: string) => {
     setPlano((prev) => ({
@@ -39,7 +44,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
   const salvarPlano = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (loading) return;
+    if (!isFormValid || loading) return;
 
     if (!ensureCanMutate()) return;
 
@@ -58,15 +63,13 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
         return;
       }
 
-      const precoFormatado = plano.preco.replace(/\./g, "").replace(",", ".");
-
       const formData = new FormData();
 
       formData.append("nome", plano.nome.trim());
 
       formData.append("descricao", plano.descricao.trim());
 
-      formData.append("preco", precoFormatado);
+      formData.append("preco", plano.preco.trim());
 
       formData.append("status", plano.status ?? "");
 
@@ -116,6 +119,9 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-(--color-text-primary)">
               Nome do plano
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -131,6 +137,9 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Banner
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -163,6 +172,9 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-(--color-text-primary)">
               Descrição
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <textarea
@@ -178,20 +190,23 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Preço
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
-            <IMaskInput
-              mask={Number}
-              scale={2}
-              thousandsSeparator="."
-              padFractionalZeros
-              normalizeZeros
-              radix=","
-              mapToRadix={["."]}
+            <NumericFormat
+              required
+              decimalScale={2}
+              fixedDecimalScale
+              thousandSeparator="."
+              decimalSeparator=","
+              prefix="R$ "
+              allowNegative={false}
               value={plano.preco}
-              unmask={false}
-              placeholder="0,00"
-              onAccept={(value) => setField("preco", value as string)}
+              valueIsNumericString
+              placeholder="R$ 0,00"
+              onValueChange={(values) => setField("preco", values.value)}
               disabled={loading}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
@@ -202,7 +217,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
           <ModalActions
             confirmIcon={Check}
             confirmLabel={loading ? "Salvando..." : "Salvar plano"}
-            disabled={loading}
+            disabled={loading || !isFormValid}
             loading={loading}
             onCancel={onClose}
           />

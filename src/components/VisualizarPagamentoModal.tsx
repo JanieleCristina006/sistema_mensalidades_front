@@ -1,7 +1,11 @@
+import type { ReactNode } from "react";
 import { ReceiptText } from "lucide-react";
 import type { Pagamento } from "../types/pagamentos";
 import { formatarDataPlano, formatarPrecoPlano } from "../utils/planoFormatters";
-import { pagamentoStatusStyle } from "../utils/statusPagamento";
+import {
+  metodoPagamentoLabel,
+  pagamentoStatusStyle,
+} from "../utils/statusPagamento";
 import { ModalShell } from "./ui/ModalShell";
 import { StatusBadge } from "./ui/StatusBadge";
 
@@ -29,6 +33,9 @@ export const VisualizarPagamentoModal = ({
   const dataPagamento = pagamento.data_pagamento
     ? formatarDataPlano(pagamento.data_pagamento)
     : "-";
+  const metodo = pagamento.metodo
+    ? metodoPagamentoLabel[pagamento.metodo]
+    : "-";
   const observacao = pagamento.obs?.trim() ? pagamento.obs : "-";
 
   return (
@@ -39,41 +46,37 @@ export const VisualizarPagamentoModal = ({
       icon={ReceiptText}
       onClose={onClose}
     >
-      <div className="space-y-4 p-3 sm:p-4">
-        <div className="rounded-xl border border-(--color-border) bg-(--color-background) p-3 sm:p-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="font-semibold text-(--color-text-primary)">
-                {formatarPrecoPlano(String(pagamento.valor))}
-              </p>
-              <p className="mt-1 break-words text-sm text-(--color-text-secondary)">
-                CPF {cpfCliente}
-              </p>
-              <p className="mt-1 text-sm text-(--color-text-secondary)">
-                Ref. {pagamento.referencia || "-"}
-              </p>
-            </div>
+      <div className="p-3 sm:p-4">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <InfoItem label="Cliente" value={pagamento.clienteNome} />
 
+          <InfoItem
+            label="Valor"
+            value={formatarPrecoPlano(String(pagamento.valor))}
+          />
+
+          <InfoItem label="Plano" value={pagamento.planoNome} />
+
+          <InfoItem
+            label="Referência"
+            value={pagamento.referencia || "-"}
+          />
+
+          <InfoItem label="Método" value={metodo} />
+
+          <InfoItem label="Status">
             <StatusBadge label={status.label} style={status.style} />
-          </div>
-        </div>
+          </InfoItem>
 
-        <dl className="rounded-lg border border-(--color-border) p-3">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-(--color-text-secondary)">
-            Data do pagamento
-          </dt>
-          <dd className="mt-1 text-sm font-semibold text-(--color-text-primary)">
-            {dataPagamento}
-          </dd>
-        </dl>
+          <InfoItem label="CPF" value={cpfCliente} />
 
-        <dl className="rounded-lg border border-(--color-border) p-3">
-          <dt className="text-xs font-semibold uppercase tracking-wide text-(--color-text-secondary)">
-            Observacao
-          </dt>
-          <dd className="mt-1 whitespace-pre-wrap break-words text-sm font-semibold text-(--color-text-primary)">
-            {observacao}
-          </dd>
+          <InfoItem label="Data do pagamento" value={dataPagamento} />
+
+          <InfoItem
+            className="sm:col-span-2"
+            label="Observação"
+            value={observacao}
+          />
         </dl>
       </div>
 
@@ -89,3 +92,29 @@ export const VisualizarPagamentoModal = ({
     </ModalShell>
   );
 };
+
+type InfoItemProps = {
+  children?: ReactNode;
+  className?: string;
+  label: string;
+  value?: string;
+};
+
+const InfoItem = ({
+  children,
+  className = "",
+  label,
+  value,
+}: InfoItemProps) => (
+  <div
+    className={`min-w-0 rounded-lg border border-(--color-border) p-3 ${className}`}
+  >
+    <dt className="text-xs font-semibold uppercase tracking-wide text-(--color-text-secondary)">
+      {label}
+    </dt>
+
+    <dd className="mt-1 whitespace-pre-wrap break-words text-sm font-semibold text-(--color-text-primary)">
+      {children ?? value ?? "-"}
+    </dd>
+  </div>
+);

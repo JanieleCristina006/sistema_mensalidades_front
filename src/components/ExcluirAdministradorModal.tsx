@@ -39,7 +39,7 @@ export const ExcluirAdministradorModal = ({
         </div>
 
         <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-          Esta acao remove o administrador da lista de acessos do sistema.
+          Esta ação remove o administrador da lista de acessos do sistema.
         </p>
       </div>
 

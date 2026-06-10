@@ -34,7 +34,7 @@ export const pagamentosMock: Pagamento[] = [
     data_pagamento: null,
     id: 3,
     metodo: null,
-    obs: "Pagamento nao localizado ate o vencimento.",
+    obs: "Pagamento não localizado até o vencimento.",
     planoNome: "Plano Anual",
     referencia: "05/2026",
     status: "FAILED",

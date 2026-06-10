@@ -39,7 +39,7 @@ export const ActionMenu = ({
   items,
   menuClassName = "w-48",
   onToggle,
-  tooltipLabel = "Acoes",
+  tooltipLabel = "Ações",
 }: ActionMenuProps) => {
   const visibleItems = items.filter((item) => !item.hidden);
   const buttonRef = useRef<HTMLButtonElement>(null);

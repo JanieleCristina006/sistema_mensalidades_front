@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import { NumericFormat } from "react-number-format";
 import type { StatusPlano } from "../../types/planos";
 
 export type PlanoFormValues = {
@@ -54,6 +55,9 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
       <label className="flex flex-col gap-2 sm:col-span-2">
         <span className="text-sm font-semibold text-[var(--color-text-primary)]">
           Nome
+          <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+            *
+          </span>
         </span>
 
         <input
@@ -75,6 +79,9 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
       <label className="flex flex-col gap-2 sm:col-span-2">
         <span className="text-sm font-semibold text-[var(--color-text-primary)]">
           Descrição
+          <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+            *
+          </span>
         </span>
 
         <textarea
@@ -96,27 +103,30 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
       <label className="flex flex-col gap-2">
         <span className="text-sm font-semibold text-[var(--color-text-primary)]">
           Preço
+          <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+            *
+          </span>
         </span>
 
-        <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-secondary)]">
-            R$
-          </span>
-
-          <input
-            type="number"
-            required
-            value={plano.preco}
-            onChange={(e) =>
-              setPlano((prev) => ({
-                ...prev,
-                preco: e.target.value,
-              }))
-            }
-            className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] pl-10 pr-3 text-sm outline-none focus:border-[var(--color-primary)]"
-            placeholder="119,90"
-          />
-        </div>
+        <NumericFormat
+          required
+          decimalScale={2}
+          fixedDecimalScale
+          thousandSeparator="."
+          decimalSeparator=","
+          prefix="R$ "
+          allowNegative={false}
+          value={plano.preco}
+          valueIsNumericString
+          onValueChange={(values) =>
+            setPlano((prev) => ({
+              ...prev,
+              preco: values.value,
+            }))
+          }
+          className="h-10 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm outline-none focus:border-[var(--color-primary)]"
+          placeholder="R$ 119,90"
+        />
       </label>
 
       {/* STATUS */}

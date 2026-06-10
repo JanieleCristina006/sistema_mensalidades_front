@@ -1,51 +1,52 @@
 # Mensalidades
 
-Painel administrativo para gerenciamento de mensalidades, clientes, planos,
-assinaturas, pagamentos e administradores. O projeto foi construido com React,
-TypeScript, Vite e Tailwind CSS.
+Painel administrativo para gerenciamento de mensalidades, clientes, planos, assinaturas, pagamentos e administradores. O projeto foi construído com React, TypeScript, Vite e Tailwind CSS.
 
-## Visao Geral
+O sistema também conta com modo visitante para demonstração pública. Nesse modo, a pessoa pode navegar pelas telas e visualizar os dados, mas a interface bloqueia ações de criação, edição, exclusão, alteração de status e confirmação de pagamentos.
 
-O sistema centraliza a operacao de cobrancas recorrentes em uma interface web.
-Ele permite acompanhar metricas no dashboard, consultar registros, filtrar
-listas, cadastrar novos itens, editar dados e executar acoes administrativas
-relacionadas a clientes, planos, assinaturas e pagamentos.
+## Visão Geral
+
+O sistema centraliza a operação de cobranças recorrentes em uma interface web. Ele permite acompanhar métricas no dashboard, consultar registros, filtrar listas, cadastrar novos itens, editar dados e executar ações administrativas relacionadas a clientes, planos, assinaturas, pagamentos e administradores.
+
+Para demonstrações, o modo visitante exibe um aviso global de somente leitura em todas as páginas autenticadas. No cabeçalho, o visitante aparece apenas como `Visitante`, deixando claro que a sessão é limitada.
 
 ## Funcionalidades
 
-- Login de administradores e acesso como visitante.
-- Recuperacao e redefinicao de senha.
-- Dashboard com indicadores de clientes, assinaturas, pagamentos e receita.
-- Grafico de receita mensal com ApexCharts.
-- Cadastro, edicao, visualizacao, filtros e paginacao de clientes.
-- Cadastro, edicao, visualizacao e alteracao de status de planos.
-- Gestao de assinaturas e confirmacao de pagamentos.
-- Listagem e acompanhamento de pagamentos por status.
-- Gestao de administradores.
-- Tema claro/escuro com persistencia no navegador.
-- Notificacoes com React Toastify.
+* Login de administradores e acesso como visitante.
+* Modo visitante com aviso global de somente leitura.
+* Recuperação e redefinição de senha por e-mail.
+* Área "Minha conta" para solicitar redefinição de senha dentro da plataforma.
+* Dashboard com indicadores de clientes, assinaturas, pagamentos e receita.
+* Gráfico de receita mensal com ApexCharts.
+* Cadastro, edição, visualização, filtros e paginação de clientes.
+* Cadastro, edição, visualização e alteração de status de planos.
+* Gestão de assinaturas e confirmação de pagamentos.
+* Listagem e acompanhamento de pagamentos por status.
+* Gestão de administradores.
+* Tema claro/escuro com persistência no navegador.
+* Notificações com React Toastify.
 
 ## Tecnologias
 
-- React 19
-- TypeScript
-- Vite
-- Tailwind CSS 4
-- React Router DOM
-- React Hook Form
-- Zod
-- ApexCharts / React ApexCharts
-- Lucide React
-- React Toastify
+* React 19
+* TypeScript
+* Vite
+* Tailwind CSS 4
+* React Router DOM
+* React Hook Form
+* Zod
+* ApexCharts / React ApexCharts
+* Lucide React
+* React Toastify
 
 ## Requisitos
 
-- Node.js em uma versao LTS recente
-- npm
+* Node.js em uma versão LTS recente
+* npm
 
 ## Como Executar
 
-Instale as dependencias:
+Instale as dependências:
 
 ```bash
 npm install
@@ -63,7 +64,28 @@ Depois, acesse a URL exibida pelo Vite no terminal, normalmente:
 http://localhost:5173
 ```
 
-## Scripts Disponiveis
+## Modo Visitante
+
+O modo visitante foi criado para permitir que outras pessoas conheçam a plataforma sem acesso administrativo completo.
+
+No login, use a opção de entrar como visitante. A sessão visitante permite:
+
+* Visualizar dashboard, listas, detalhes e dados cadastrados.
+* Navegar por clientes, planos, assinaturas, pagamentos e administradores.
+* Alternar entre tema claro e escuro.
+
+A sessão visitante não deve permitir:
+
+* Criar novos registros.
+* Editar registros existentes.
+* Excluir dados.
+* Alterar status.
+* Confirmar pagamentos.
+* Solicitar ações administrativas sensíveis.
+
+> Observação: o frontend exibe avisos e bloqueia ações de mutação na interface, mas uma demo pública também deve ter bloqueio no backend para tokens de visitante.
+
+## Scripts Disponíveis
 
 ```bash
 npm run dev
@@ -75,13 +97,13 @@ Executa o projeto em modo de desenvolvimento com hot reload.
 npm run build
 ```
 
-Compila o TypeScript e gera a versao de producao na pasta `dist`.
+Compila o TypeScript e gera a versão de produção na pasta `dist`.
 
 ```bash
 npm run preview
 ```
 
-Serve localmente a build de producao gerada pelo Vite.
+Serve localmente a build de produção gerada pelo Vite.
 
 ```bash
 npm run lint
@@ -91,33 +113,35 @@ Executa o ESLint no projeto.
 
 ## Rotas
 
-| Rota | Descricao |
-| --- | --- |
-| `/` | Login |
-| `/recuperar-senha` | Recuperacao de senha |
-| `/redefinir-senha` | Redefinicao de senha |
-| `/dashboard` | Indicadores e grafico de receita |
-| `/clientes` | Gestao de clientes |
-| `/planos` | Gestao de planos |
-| `/assinaturas` | Gestao de assinaturas |
-| `/pagamentos` | Gestao de pagamentos |
-| `/administradores` | Gestao de administradores |
+| Rota               | Descrição                                              |
+| ------------------ | ------------------------------------------------------ |
+| `/`                | Login                                                  |
+| `/recuperar-senha` | Recuperação de senha                                   |
+| `/redefinir-senha` | Redefinição de senha                                   |
+| `/dashboard`       | Indicadores e gráfico de receita                       |
+| `/clientes`        | Gestão de clientes                                     |
+| `/planos`          | Gestão de planos                                       |
+| `/assinaturas`     | Gestão de assinaturas                                  |
+| `/pagamentos`      | Gestão de pagamentos                                   |
+| `/administradores` | Gestão de administradores                              |
+| `/minha-conta`     | Solicitar redefinição de senha do administrador logado |
 
 ## Estrutura do Projeto
 
 ```text
 src/
-  assets/        Imagens e arquivos estaticos usados pela interface
-  components/    Componentes reutilizaveis, modais, tabelas e elementos de UI
+  assets/        Imagens e arquivos estáticos usados pela interface
+  components/    Componentes reutilizáveis, modais, tabelas e elementos de UI
   context/       Contextos globais, como tema claro/escuro
   data/          Dados auxiliares locais
-  hooks/         Hooks reutilizaveis
-  layout/        Layout principal da area autenticada
-  pages/         Paginas da aplicacao
-  routes/        Configuracao de rotas
-  schemas/       Validacoes com Zod
+  features/      Módulos por domínio, como clientes e assinaturas
+  hooks/         Hooks reutilizáveis
+  layout/        Layout principal da área autenticada
+  pages/         Páginas da aplicação
+  routes/        Configuração de rotas
+  schemas/       Validações com Zod
   types/         Tipagens compartilhadas
-  utils/         Utilitarios de status, formatacao e autenticacao
+  utils/         Utilitários de status, formatação e autenticação
 ```
 
 ## API
@@ -128,9 +152,26 @@ O frontend consome a API:
 https://sistemamensalidades.vps8317.panel.icontainer.cloud
 ```
 
-Os tokens de autenticacao sao armazenados em `sessionStorage` e `localStorage`
-pelas funcoes de `src/utils/authToken.ts`. As chamadas protegidas enviam o
-token no header `Authorization: Bearer <token>`.
+Os tokens de autenticação são armazenados em `sessionStorage` e `localStorage` pelas funções de `src/utils/authToken.ts`. As chamadas protegidas enviam o token no header `Authorization: Bearer <token>`.
+
+Endpoints usados no fluxo de senha:
+
+```text
+POST /admins/recuperar-senha
+POST /admins/redefinir-senha
+```
+
+Na área autenticada, a página `/minha-conta` reaproveita o endpoint `/admins/recuperar-senha`: o administrador informa o e-mail e, se existir na base, recebe as instruções para redefinição.
+
+## Demo Pública
+
+Antes de divulgar o projeto em redes como o LinkedIn, recomenda-se:
+
+* Usar apenas dados fictícios.
+* Garantir que o backend bloqueie mutações feitas com token de visitante.
+* Validar o fluxo de login visitante em desktop e mobile.
+* Confirmar que e-mails, telefones e nomes exibidos são de demonstração.
+* Publicar o link como uma demo de portfólio em modo somente leitura.
 
 ## Build
 
@@ -140,7 +181,7 @@ Para gerar os arquivos finais:
 npm run build
 ```
 
-A saida sera criada em:
+A saída será criada em:
 
 ```text
 dist/

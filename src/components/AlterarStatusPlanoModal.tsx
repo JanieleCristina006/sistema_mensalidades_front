@@ -58,6 +58,9 @@ export const AlterarStatusPlanoModal = ({
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Status do plano
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <div className="relative">

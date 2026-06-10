@@ -1,8 +1,8 @@
 import { AlertTriangle, Ban } from "lucide-react";
 import type { Assinatura } from "../types/assinaturas";
-import { ensureCanMutate } from "../utils/guestAccess";
-import { ModalActions } from "./ui/ModalActions";
-import { ModalShell } from "./ui/ModalShell";
+import { ensureCanMutate } from "../../../utils/guestAccess";
+import { ModalActions } from "../../../components/ui/ModalActions";
+import { ModalShell } from "../../../components/ui/ModalShell";
 
 type CancelarAssinaturaModalProps = {
   assinatura: Assinatura;
@@ -39,7 +39,7 @@ export const CancelarAssinaturaModal = ({
         </div>
 
         <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-          Na API, esta acao corresponde ao endpoint de cancelamento da
+          Na API, esta ação corresponde ao endpoint de cancelamento da
           assinatura. Aqui ela apenas muda o status local para cancelada.
         </p>
       </div>

@@ -6,11 +6,11 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 
-import type { ClienteComStatusAssinatura } from "../../types/clientes";
+import type { ClienteComStatusAssinatura } from "../types/clientes";
 
-import { ActionMenu } from "../ui/ActionMenu";
-import { AvatarInitials } from "../ui/AvatarInitials";
-import { TruncatedText } from "../ui/TruncatedText";
+import { ActionMenu } from "../../../components/ui/ActionMenu";
+import { AvatarInitials } from "../../../components/ui/AvatarInitials";
+import { TruncatedText } from "../../../components/ui/TruncatedText";
 
 
 const formatCPF = (cpf: string) =>
@@ -190,7 +190,7 @@ export const ClienteTableRow = ({
                 : UserCheck,
 
               label: clienteAtivo
-                ? "Desativar cliente"
+                ? "Inativar cliente"
                 : "Ativar cliente",
 
               onClick: () =>

@@ -27,7 +27,7 @@ export const Planos = () => {
 
   const [busca, setBusca] = useState("");
   const [statusPlanoFiltro, setStatusPlanoFiltro] =
-    useState<StatusPlanoFiltro>("todos");
+    useState<StatusPlanoFiltro>("ACTIVE");
 
   const [modalAberto, setModalAberto] = useState(false);
 
@@ -171,14 +171,6 @@ export const Planos = () => {
     setPlanoAlterandoStatus(plano);
   };
 
-  const limparFiltros = () => {
-    setBusca("");
-    setStatusPlanoFiltro("todos");
-    setPaginaAtual(1);
-    closeMenu();
-  };
-
-
   const editarPlano = async (planoId: number, formData: FormData) => {
     if (!ensureCanMutate()) return;
 
@@ -264,7 +256,6 @@ export const Planos = () => {
               statusPlano={statusPlanoFiltro}
               onBuscaChange={setBusca}
               onStatusPlanoChange={setStatusPlanoFiltro}
-              onLimparFiltros={limparFiltros}
             />
 
             <PrimaryButton icon={Plus} onClick={abrirModalNovoPlano}>

@@ -1,5 +1,3 @@
-import type { PaymentMethod } from "./pagamentos";
-
 export type StatusAssinatura =
   | "ACTIVE"
   | "CANCELLED"
@@ -45,9 +43,4 @@ export type Assinatura = {
 
 export type NovaAssinatura = {
   id_plano: number;
-};
-
-export type ConfirmacaoPagamentoAssinatura = {
-  metodo: PaymentMethod;
-  obs: string;
 };

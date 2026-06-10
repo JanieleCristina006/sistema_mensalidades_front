@@ -19,21 +19,34 @@ type ApiErrorResponse = {
 };
 
 type DashboardCliente = {
+  assinaturas?: { id?: number | string | null }[] | null;
   id: number;
+  nome?: string | null;
   status?: string | null;
 };
 
 type DashboardAssinatura = {
+  client?: { id?: number | string | null; nome?: string | null } | null;
+  client_id?: number | string | null;
   id: number;
   status?: string | null;
 };
 
 type DashboardPagamento = {
+  assinatura_id?: number | string | null;
+  assinaturaId?: number | string | null;
   cliente?: string | null;
   id: number;
+  id_assinatura?: number | string | null;
+  idAssinatura?: number | string | null;
   referencia?: string | null;
   status?: string | null;
   valor?: number | string | null;
+};
+
+type DashboardPlano = {
+  id: number;
+  status?: string | null;
 };
 
 const paymentStatuses: PaymentStatus[] = [
@@ -90,6 +103,89 @@ const getReferenciaAtual = () => {
   )}/${hoje.getFullYear()}`;
 };
 
+const getMesAtual = () => getReferenciaAtual().slice(0, 2);
+
+const normalizarReferenciaPagamento = (referencia?: string | null) => {
+  const referenciaLimpa = String(referencia ?? "").trim();
+  const referenciaComBarra = referenciaLimpa.match(/^(\d{1,2})\/(\d{4})$/);
+
+  if (referenciaComBarra) {
+    const [, mes, ano] = referenciaComBarra;
+
+    return `${mes.padStart(2, "0")}/${ano}`;
+  }
+
+  const referenciaIso = referenciaLimpa.match(/^(\d{4})-(\d{2})/);
+
+  if (referenciaIso) {
+    const [, ano, mes] = referenciaIso;
+
+    return `${mes}/${ano}`;
+  }
+
+  return referenciaLimpa;
+};
+
+const normalizarChaveCliente = (nome: string) =>
+  nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+
+const getClienteAtivoMaps = (clientes: DashboardCliente[]) => {
+  const assinaturasAtivas = new Set<number>();
+  const clientesAtivos = new Set<string>();
+  const clientesAtivosIds = new Set<number>();
+
+  clientes.forEach((cliente) => {
+    const clienteAtivo = String(cliente.status ?? "").toUpperCase() === "ACTIVE";
+    const clienteId = Number(cliente.id);
+    const clienteNome = String(cliente.nome ?? "").trim();
+
+    if (!clienteAtivo) {
+      return;
+    }
+
+    if (Number.isFinite(clienteId)) {
+      clientesAtivosIds.add(clienteId);
+    }
+
+    if (clienteNome) {
+      clientesAtivos.add(normalizarChaveCliente(clienteNome));
+    }
+
+    cliente.assinaturas?.forEach((assinatura) => {
+      const assinaturaId = Number(assinatura.id);
+
+      if (Number.isFinite(assinaturaId)) {
+        assinaturasAtivas.add(assinaturaId);
+      }
+    });
+  });
+
+  return {
+    assinaturasAtivas,
+    clientesAtivos,
+    clientesAtivosIds,
+  };
+};
+
+const getAssinaturaClienteId = (assinatura: DashboardAssinatura) =>
+  Number(assinatura.client_id ?? assinatura.client?.id);
+
+const getPagamentoAssinaturaId = (pagamento: DashboardPagamento) => {
+  const assinaturaId =
+    pagamento.assinatura_id ??
+    pagamento.assinaturaId ??
+    pagamento.id_assinatura ??
+    pagamento.idAssinatura;
+
+  const id = Number(assinaturaId);
+
+  return Number.isFinite(id) ? id : null;
+};
+
 const formatarMes = (data: Date) =>
   new Intl.DateTimeFormat("pt-BR", { month: "short" })
     .format(data)
@@ -135,6 +231,7 @@ export const Dashboard = () => {
   const [clientes, setClientes] = useState<DashboardCliente[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [pagamentos, setPagamentos] = useState<DashboardPagamento[]>([]);
+  const [planos, setPlanos] = useState<DashboardPlano[]>([]);
 
   const carregarDashboard = async () => {
     try {
@@ -143,7 +240,7 @@ export const Dashboard = () => {
       const token = getAuthToken();
 
       if (!token) {
-        toast.error("Sessao expirada. Faca login novamente.");
+        toast.error("Sessão expirada. Faça login novamente.");
         return;
       }
 
@@ -152,18 +249,24 @@ export const Dashboard = () => {
         "Content-Type": "application/json",
       };
 
-      const [clientesResponse, assinaturasResponse, pagamentosResponse] =
-        await Promise.all([
-          fetch(`${API_URL}/clientes`, { headers }),
-          fetch(`${API_URL}/assinaturas`, { headers }),
-          fetch(`${API_URL}/pagamentos`, { headers }),
-        ]);
+      const [
+        clientesResponse,
+        assinaturasResponse,
+        pagamentosResponse,
+        planosResponse,
+      ] = await Promise.all([
+        fetch(`${API_URL}/clientes`, { headers }),
+        fetch(`${API_URL}/assinaturas`, { headers }),
+        fetch(`${API_URL}/pagamentos`, { headers }),
+        fetch(`${API_URL}/planos`, { headers }),
+      ]);
 
-      const [clientesBody, assinaturasBody, pagamentosBody] =
+      const [clientesBody, assinaturasBody, pagamentosBody, planosBody] =
         await Promise.all([
           clientesResponse.text(),
           assinaturasResponse.text(),
           pagamentosResponse.text(),
+          planosResponse.text(),
         ]);
 
       const clientesData = clientesBody
@@ -175,6 +278,7 @@ export const Dashboard = () => {
       const pagamentosData = pagamentosBody
         ? parseApiResponse(pagamentosBody)
         : [];
+      const planosData = planosBody ? parseApiResponse(planosBody) : [];
 
       if (!clientesResponse.ok) {
         throw new Error(
@@ -194,23 +298,52 @@ export const Dashboard = () => {
         );
       }
 
+      if (!planosResponse.ok) {
+        throw new Error(
+          getApiErrorMessage(planosData, "Erro ao buscar planos"),
+        );
+      }
+
       if (
         !Array.isArray(clientesData) ||
         !Array.isArray(assinaturasData) ||
-        !Array.isArray(pagamentosData)
+        !Array.isArray(pagamentosData) ||
+        !Array.isArray(planosData)
       ) {
-        throw new Error("Resposta invalida ao buscar dados do dashboard");
+        throw new Error("Resposta inválida ao buscar dados do dashboard");
       }
 
-      setClientes(clientesData as DashboardCliente[]);
-      setAssinaturas(assinaturasData as DashboardAssinatura[]);
-      setPagamentos(pagamentosData as DashboardPagamento[]);
+      const clientesParsed = clientesData as DashboardCliente[];
+      const clientesAtivosMaps = getClienteAtivoMaps(clientesParsed);
+
+      setClientes(clientesParsed);
+      setAssinaturas(
+        (assinaturasData as DashboardAssinatura[]).filter((assinatura) =>
+          clientesAtivosMaps.clientesAtivosIds.has(
+            getAssinaturaClienteId(assinatura),
+          ),
+        ),
+      );
+      setPagamentos(
+        (pagamentosData as DashboardPagamento[]).filter((pagamento) => {
+          const assinaturaId = getPagamentoAssinaturaId(pagamento);
+
+          if (assinaturaId) {
+            return clientesAtivosMaps.assinaturasAtivas.has(assinaturaId);
+          }
+
+          return clientesAtivosMaps.clientesAtivos.has(
+            normalizarChaveCliente(String(pagamento.cliente ?? "")),
+          );
+        }),
+      );
+      setPlanos(planosData as DashboardPlano[]);
     } catch (error) {
       console.error(error);
       toast.error(
         error instanceof Error
           ? error.message
-          : "Nao foi possivel carregar o dashboard.",
+          : "Não foi possível carregar o dashboard.",
       );
     } finally {
       setIsLoading(false);
@@ -232,6 +365,9 @@ export const Dashboard = () => {
     const assinaturasPendentes = assinaturas.filter(
       (assinatura) => assinatura.status === "PENDING",
     ).length;
+    const planosAtivos = planos.filter(
+      (plano) => plano.status === "ACTIVE",
+    ).length;
     const pagamentosPendentes = pagamentos.filter(
       (pagamento) => normalizarStatusPagamento(pagamento.status) === "PENDING",
     ).length;
@@ -241,7 +377,7 @@ export const Dashboard = () => {
     const pagamentosMes = pagamentos.filter(
       (pagamento) =>
         normalizarStatusPagamento(pagamento.status) === "PAID" &&
-        pagamento.referencia === referenciaAtual,
+        normalizarReferenciaPagamento(pagamento.referencia) === referenciaAtual,
     );
     const receitaMensal = pagamentosMes.reduce(
       (total, pagamento) => total + normalizarValor(pagamento.valor),
@@ -255,10 +391,12 @@ export const Dashboard = () => {
       pagamentosFalhos,
       pagamentosMes: pagamentosMes.length,
       pagamentosPendentes,
+      planosAtivos,
       receitaMensal,
       totalClientes: clientes.length,
+      totalPlanos: planos.length,
     };
-  }, [assinaturas, clientes, pagamentos]);
+  }, [assinaturas, clientes, pagamentos, planos]);
 
   const receitaPorMes = useMemo(
     () => criarReceitaPorMes(pagamentos),
@@ -266,20 +404,32 @@ export const Dashboard = () => {
   );
 
   const pagamentosRecentes = useMemo<PagamentoRecente[]>(
-    () =>
+    () => {
+      const referenciaAtual = getReferenciaAtual();
+      const mesAtual = getMesAtual();
+
+      return (
       [...pagamentos]
         .filter(
-          (pagamento) => normalizarStatusPagamento(pagamento.status) === "PAID",
+          (pagamento) =>
+            normalizarStatusPagamento(pagamento.status) === "PAID" &&
+            normalizarReferenciaPagamento(pagamento.referencia) ===
+              referenciaAtual,
         )
         .sort((a, b) => Number(b.id) - Number(a.id))
         .slice(0, 10)
         .map((pagamento) => ({
           cliente: String(pagamento.cliente ?? "-"),
           id: Number(pagamento.id),
-          referencia: String(pagamento.referencia ?? "-"),
+          referencia: normalizarReferenciaPagamento(pagamento.referencia) || "-",
           status: normalizarStatusPagamento(pagamento.status),
+          to: `/pagamentos?status=PAID&mes=${mesAtual}&pagamento=${Number(
+            pagamento.id,
+          )}`,
           valor: normalizarValor(pagamento.valor),
-        })),
+        }))
+      );
+    },
     [pagamentos],
   );
 
@@ -287,7 +437,7 @@ export const Dashboard = () => {
 
   return (
     <div className="min-w-0 space-y-4 p-3 sm:p-4 2xl:p-6">
-      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Card
           title="Total de clientes"
           value={loadingValue ?? integerFormatter.format(metricas.totalClientes)}
@@ -297,6 +447,19 @@ export const Dashboard = () => {
               : `${integerFormatter.format(metricas.clientesAtivos)} ativos`
           }
           tone="primary"
+          to="/clientes"
+        />
+
+        <Card
+          title="Planos ativos"
+          value={loadingValue ?? integerFormatter.format(metricas.planosAtivos)}
+          description={
+            isLoading
+              ? undefined
+              : `${integerFormatter.format(metricas.totalPlanos)} total`
+          }
+          tone="plans"
+          to="/planos?status=ACTIVE"
         />
 
         <Card
@@ -310,6 +473,7 @@ export const Dashboard = () => {
               : `${integerFormatter.format(metricas.assinaturasPendentes)} pend.`
           }
           tone="success"
+          to="/assinaturas"
         />
 
         <Card
@@ -323,10 +487,11 @@ export const Dashboard = () => {
               : `${integerFormatter.format(metricas.pagamentosFalhos)} falhos`
           }
           tone="warning"
+          to="/pagamentos?status=PENDING"
         />
 
         <Card
-          title="Receita do mes"
+          title="Receita do mês"
           value={
             loadingValue ?? currencyFormatter.format(metricas.receitaMensal)
           }
@@ -336,6 +501,7 @@ export const Dashboard = () => {
               : `${integerFormatter.format(metricas.pagamentosMes)} pagos`
           }
           tone="info"
+          to={`/pagamentos?status=PAID&mes=${getMesAtual()}`}
         />
       </div>
 

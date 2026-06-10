@@ -33,11 +33,11 @@ export const PlanoTableRow = ({
     <tr className="transition-colors hover:bg-(--color-background)">
       <td className="px-3 py-3 md:px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-primary-soft)] sm:h-10 sm:w-10">
+          <div className="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] sm:h-12 sm:w-20">
             <img
               src={plano.banner}
               alt={plano.nome}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           </div>
 
@@ -80,7 +80,7 @@ export const PlanoTableRow = ({
 
       <td className="px-2 py-3 text-right md:px-4">
         <ActionMenu
-          ariaLabel={`Abrir acoes de ${plano.nome}`}
+          ariaLabel={`Abrir ações de ${plano.nome}`}
           isOpen={isMenuOpen}
           onToggle={onToggleMenu}
           items={[

@@ -36,8 +36,8 @@ export const ExcluirPlanoModal = ({
         </div>
 
         <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
-          Esta acao remove o plano da tabela local. Assinaturas
-          vinculadas devem ser tratadas no backend quando a integracao
+          Esta ação remove o plano da tabela local. Assinaturas
+          vinculadas devem ser tratadas no backend quando a integração
           estiver ativa.
         </p>
       </div>

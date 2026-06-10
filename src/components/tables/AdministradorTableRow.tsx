@@ -65,7 +65,7 @@ export const AdministradorTableRow = ({
 
       <td className="px-2 py-3 text-right md:px-4">
         <ActionMenu
-          ariaLabel={`Abrir acoes de ${admin.nome}`}
+          ariaLabel={`Abrir ações de ${admin.nome}`}
           isOpen={isMenuOpen}
           onToggle={onToggleMenu}
           items={[

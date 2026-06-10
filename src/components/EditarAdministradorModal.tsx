@@ -5,6 +5,7 @@ import type {
   Administrador,
   AdministradorFormData,
 } from "../types/administradores";
+import { editarAdministradorSchema } from "../schemas/formSchemas";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
@@ -36,6 +37,10 @@ export const EditarAdministradorModal = ({
   const [avatarPreview, setAvatarPreview] = useState(
     administrador.avatar ?? "",
   );
+  const isFormValid = editarAdministradorSchema.safeParse({
+    email: dadosAdministrador.email,
+    nome: dadosAdministrador.nome,
+  }).success;
 
   useEffect(() => {
     if (!(dadosAdministrador.avatar instanceof File)) {
@@ -70,7 +75,7 @@ export const EditarAdministradorModal = ({
   const salvarAdministrador = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (loading) return;
+    if (!isFormValid || loading) return;
 
     if (!ensureCanMutate()) return;
 
@@ -134,6 +139,9 @@ export const EditarAdministradorModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Nome completo
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -149,6 +157,9 @@ export const EditarAdministradorModal = ({
           <label className="flex flex-col gap-2 sm:col-span-2">
             <span className="text-sm font-semibold text-[var(--color-text-primary)]">
               Email
+              <span className="ml-1 text-[var(--color-error)]" aria-hidden="true">
+                *
+              </span>
             </span>
 
             <input
@@ -164,8 +175,8 @@ export const EditarAdministradorModal = ({
 
         <ModalActions
           confirmIcon={Check}
-          confirmLabel={loading ? "Salvando..." : "Salvar alteracoes"}
-          disabled={loading}
+          confirmLabel={loading ? "Salvando..." : "Salvar alterações"}
+          disabled={loading || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

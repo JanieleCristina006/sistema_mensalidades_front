@@ -7,11 +7,12 @@ import { RedefinirSenha } from "../pages/RedefinirSenha";
 import { RecuperarSenha } from "../pages/RecuperarSenha";
 
 import { Dashboard } from "../pages/Dashboard";
-import { Clientes } from "../pages/Clientes";
+import { Clientes } from "../features/clientes/pages/Clientes";
 import { Planos } from "../pages/Planos";
-import { Assinaturas } from "../pages/Assinaturas";
+import { Assinaturas } from "../features/assinaturas/pages/Assinaturas";
 import { Pagamentos } from "../pages/Pagamentos";
 import { Administradores } from "../pages/Administradores";
+import { MinhaConta } from "../pages/MinhaConta";
 
 export default function Rotas() {
   return (
@@ -75,6 +76,15 @@ export default function Rotas() {
         element={
           <MainLayout>
             <Administradores />
+          </MainLayout>
+        }
+      />
+
+      <Route
+        path="/minha-conta"
+        element={
+          <MainLayout>
+            <MinhaConta />
           </MainLayout>
         }
       />

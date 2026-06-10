@@ -12,6 +12,7 @@ import {
 
 import background from "../assets/background.jpg";
 import { Spinner } from "../components/Spnnier";
+import { loginSchema } from "../schemas/formSchemas";
 import { setAuthToken, type AuthUser } from "../utils/authToken";
 
 const API_URL =
@@ -104,6 +105,7 @@ export const Login = () => {
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const isLoginValid = loginSchema.safeParse({ email, senha }).success;
 
   const entrarComoVisitante = async () => {
     if (loading) return;
@@ -129,7 +131,7 @@ export const Login = () => {
       const user = extrairUsuarioAutenticado(data);
 
       if (!token) {
-        toast.error("Token invalido");
+        toast.error("Token inválido");
         return;
       }
 
@@ -148,6 +150,8 @@ export const Login = () => {
     event.preventDefault();
 
     if (loading) return;
+
+    if (!isLoginValid) return;
 
     setLoading(true);
 
@@ -174,7 +178,7 @@ export const Login = () => {
       const user = extrairUsuarioAutenticado(data);
 
       if (!token) {
-        toast.error("Token invalido");
+        toast.error("Token inválido");
         return;
       }
 
@@ -208,7 +212,7 @@ export const Login = () => {
           className="absolute inset-0 h-full w-full object-cover"
         />
 
-        <div className="absolute inset-0 bg-[rgba(9,17,32,0.68)]" />
+        <div className="absolute inset-0 bg-[rgba(17,19,21,0.68)]" />
 
         <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-12">
           <div className="flex items-center gap-3 text-white">
@@ -221,11 +225,11 @@ export const Login = () => {
 
           <div className="max-w-md">
             <h1 className="text-3xl font-bold leading-tight text-white xl:text-4xl">
-              Controle mensalidades, clientes e pagamentos em um so lugar.
+              Controle mensalidades, clientes e pagamentos em um só lugar.
             </h1>
 
             <p className="mt-4 text-sm leading-6 text-slate-200 xl:text-base">
-              Um painel direto para acompanhar a operacao do dia a dia.
+              Um painel direto para acompanhar a operação do dia a dia.
             </p>
           </div>
         </div>
@@ -322,7 +326,8 @@ export const Login = () => {
 
             <button
               type="submit"
-              className="h-12 w-full rounded-xl bg-(--color-primary) text-sm font-bold text-white shadow-(--color-ring) transition-all hover:-translate-y-px hover:bg-(--color-primary-dark) active:translate-y-0"
+              disabled={loading || !isLoginValid}
+              className="h-12 w-full rounded-xl bg-(--color-primary) text-sm font-bold text-white shadow-(--color-ring) transition-all hover:-translate-y-px hover:bg-(--color-primary-dark) active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
             >
               Entrar no sistema
             </button>
