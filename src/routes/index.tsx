@@ -1,93 +1,244 @@
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
+import { Spinner } from "../components/Spnnier";
 import { MainLayout } from "../layout/MainLayout";
+import { getAuthToken } from "../utils/authToken";
 
-import { Login } from "../pages/Login";
-import { RedefinirSenha } from "../pages/RedefinirSenha";
-import { RecuperarSenha } from "../pages/RecuperarSenha";
+const Login = lazy(() =>
+  import("../pages/Login").then((module) => ({ default: module.Login })),
+);
+const RedefinirSenha = lazy(() =>
+  import("../pages/RedefinirSenha").then((module) => ({
+    default: module.RedefinirSenha,
+  })),
+);
+const RecuperarSenha = lazy(() =>
+  import("../pages/RecuperarSenha").then((module) => ({
+    default: module.RecuperarSenha,
+  })),
+);
+const Dashboard = lazy(() =>
+  import("../pages/Dashboard").then((module) => ({
+    default: module.Dashboard,
+  })),
+);
+const Clientes = lazy(() =>
+  import("../features/clientes/pages/Clientes").then((module) => ({
+    default: module.Clientes,
+  })),
+);
+const Planos = lazy(() =>
+  import("../pages/Planos").then((module) => ({ default: module.Planos })),
+);
+const Assinaturas = lazy(() =>
+  import("../features/assinaturas/pages/Assinaturas").then((module) => ({
+    default: module.Assinaturas,
+  })),
+);
+const Pagamentos = lazy(() =>
+  import("../pages/Pagamentos").then((module) => ({
+    default: module.Pagamentos,
+  })),
+);
+const Administradores = lazy(() =>
+  import("../pages/Administradores").then((module) => ({
+    default: module.Administradores,
+  })),
+);
+const MinhaConta = lazy(() =>
+  import("../pages/MinhaConta").then((module) => ({
+    default: module.MinhaConta,
+  })),
+);
+const NotFound = lazy(() =>
+  import("../pages/NotFound").then((module) => ({
+    default: module.NotFound,
+  })),
+);
 
-import { Dashboard } from "../pages/Dashboard";
-import { Clientes } from "../features/clientes/pages/Clientes";
-import { Planos } from "../pages/Planos";
-import { Assinaturas } from "../features/assinaturas/pages/Assinaturas";
-import { Pagamentos } from "../pages/Pagamentos";
-import { Administradores } from "../pages/Administradores";
-import { MinhaConta } from "../pages/MinhaConta";
+type RouteGuardProps = {
+  children: ReactNode;
+};
+
+const RequireAuth = ({ children }: RouteGuardProps) => {
+  const location = useLocation();
+
+  if (!getAuthToken()) {
+    return <Navigate to="/" replace state={{ from: location.pathname }} />;
+  }
+
+  return children;
+};
+
+const RedirectAuthenticated = ({ children }: RouteGuardProps) => {
+  if (getAuthToken()) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+const RouteFallback = () => (
+  <div className="flex min-h-[60vh] items-center justify-center bg-(--color-background)">
+    <Spinner />
+  </div>
+);
+
+const SuspendedPage = ({ children }: RouteGuardProps) => (
+  <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+);
+
+const PublicPage = ({ children }: RouteGuardProps) => (
+  <RedirectAuthenticated>
+    <SuspendedPage>{children}</SuspendedPage>
+  </RedirectAuthenticated>
+);
+
+const ProtectedPage = ({ children }: RouteGuardProps) => {
+  return (
+    <RequireAuth>
+      <MainLayout>
+        <SuspendedPage>{children}</SuspendedPage>
+      </MainLayout>
+    </RequireAuth>
+  );
+};
+
+const NotFoundRoute = () => {
+  const isAuthenticated = Boolean(getAuthToken());
+  const page = (
+    <SuspendedPage>
+      <NotFound isInsideLayout={isAuthenticated} />
+    </SuspendedPage>
+  );
+
+  if (isAuthenticated) {
+    return <MainLayout>{page}</MainLayout>;
+  }
+
+  return page;
+};
 
 export default function Rotas() {
   return (
     <Routes>
       {/* LOGIN */}
-      <Route path="/" element={<Login />} />
-      <Route path="/recuperar-senha" element={<RecuperarSenha />} />
-      <Route path="/redefinir-senha" element={<RedefinirSenha />} />
-      <Route path="/redefinir-senha/:token" element={<RedefinirSenha />} />
-      <Route path="/reset-password" element={<RedefinirSenha />} />
-      <Route path="/reset-password/:token" element={<RedefinirSenha />} />
+      <Route
+        path="/"
+        element={
+          <PublicPage>
+            <Login />
+          </PublicPage>
+        }
+      />
+      <Route
+        path="/recuperar-senha"
+        element={
+          <SuspendedPage>
+            <RecuperarSenha />
+          </SuspendedPage>
+        }
+      />
+      <Route
+        path="/redefinir-senha"
+        element={
+          <SuspendedPage>
+            <RedefinirSenha />
+          </SuspendedPage>
+        }
+      />
+      <Route
+        path="/redefinir-senha/:token"
+        element={
+          <SuspendedPage>
+            <RedefinirSenha />
+          </SuspendedPage>
+        }
+      />
+      <Route
+        path="/reset-password"
+        element={
+          <SuspendedPage>
+            <RedefinirSenha />
+          </SuspendedPage>
+        }
+      />
+      <Route
+        path="/reset-password/:token"
+        element={
+          <SuspendedPage>
+            <RedefinirSenha />
+          </SuspendedPage>
+        }
+      />
 
       {/* ROTAS COM LAYOUT */}
       <Route
         path="/dashboard"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <Dashboard />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
 
       <Route
         path="/clientes"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <Clientes />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
 
       <Route
         path="/planos"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <Planos />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
 
       <Route
         path="/assinaturas"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <Assinaturas />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
 
       <Route
         path="/pagamentos"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <Pagamentos />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
 
       <Route
         path="/administradores"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <Administradores />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
 
       <Route
         path="/minha-conta"
         element={
-          <MainLayout>
+          <ProtectedPage>
             <MinhaConta />
-          </MainLayout>
+          </ProtectedPage>
         }
       />
+
+      <Route path="/404" element={<NotFoundRoute />} />
+      <Route path="*" element={<NotFoundRoute />} />
     </Routes>
   );
 }

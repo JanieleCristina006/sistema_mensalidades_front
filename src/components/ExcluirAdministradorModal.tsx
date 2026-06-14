@@ -1,6 +1,7 @@
 import { AlertTriangle, Trash2 } from "lucide-react";
 
 import type { Administrador } from "../types/administradores";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
@@ -17,6 +18,8 @@ export const ExcluirAdministradorModal = ({
   onClose,
   onConfirmar,
 }: ExcluirAdministradorModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
+
   return (
     <ModalShell
       title="Excluir administrador"
@@ -48,6 +51,7 @@ export const ExcluirAdministradorModal = ({
         confirmLabel="Excluir"
         confirmTone="danger"
         confirmType="button"
+        disabled={isReadOnlyVisitor}
         onCancel={onClose}
         onConfirm={() => {
           if (!ensureCanMutate()) return;

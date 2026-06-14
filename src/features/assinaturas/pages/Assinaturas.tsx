@@ -14,8 +14,11 @@ import { TableLoadingRow } from "../../../components/ui/TableLoadingRow";
 import { VisualizarAssinaturaModal } from "../components/VisualizarAssinaturaModal";
 import { usePagination } from "../../../hooks/usePagination";
 import { useRowActionMenu } from "../../../hooks/useRowActionMenu";
-import { getAuthToken } from "../../../utils/authToken";
-import { ensureCanMutate } from "../../../utils/guestAccess";
+import { getAuthToken, isGuestUser } from "../../../utils/authToken";
+import {
+  READ_ONLY_VISITOR_MESSAGE,
+  ensureCanMutate,
+} from "../../../utils/guestAccess";
 import type {
   Assinatura,
   ClienteAssinatura,
@@ -59,6 +62,7 @@ const getClienteIdAssinatura = (assinatura: Assinatura) =>
   Number(assinatura.client_id ?? assinatura.client?.id);
 
 export const Assinaturas = () => {
+  const isReadOnlyVisitor = isGuestUser();
   const [assinaturas, setAssinaturas] = useState<Assinatura[]>([]);
   const [clientesAssinatura, setClientesAssinatura] = useState<
     ClienteAssinatura[]
@@ -254,6 +258,8 @@ export const Assinaturas = () => {
 
   const abrirNovaAssinatura = () => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setModalNovaAssinatura(true);
   };
 
@@ -264,6 +270,8 @@ export const Assinaturas = () => {
 
   const abrirCancelamento = (assinatura: Assinatura) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setAssinaturaCancelando(assinatura);
   };
 
@@ -360,7 +368,12 @@ export const Assinaturas = () => {
               onChange={(e) => setBusca(e.target.value)}
             />
 
-            <PrimaryButton icon={Plus} onClick={abrirNovaAssinatura}>
+            <PrimaryButton
+              icon={Plus}
+              onClick={abrirNovaAssinatura}
+              disabled={isReadOnlyVisitor}
+              title={isReadOnlyVisitor ? READ_ONLY_VISITOR_MESSAGE : undefined}
+            >
               Nova assinatura
             </PrimaryButton>
           </>
@@ -378,8 +391,8 @@ export const Assinaturas = () => {
           />
         }
       >
-        <div className="min-w-0">
-          <table className="w-full table-fixed text-left">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full min-w-[40rem] table-fixed text-left md:min-w-[50rem] xl:min-w-full">
             <thead className="bg-(--color-background) text-xs uppercase tracking-wide text-(--color-text-secondary)">
               <tr>
                 <th className="w-[58%] px-3 py-3 font-semibold sm:w-[30%] sm:px-4">
@@ -415,6 +428,7 @@ export const Assinaturas = () => {
                     onToggleMenu={() => toggleMenu(assinatura.id)}
                     onVisualizar={abrirVisualizacao}
                     onCancelar={abrirCancelamento}
+                    readOnly={isReadOnlyVisitor}
                   />
                 ))
               ) : (

@@ -15,7 +15,7 @@ type FilterSelectProps<TValue extends string> = {
 
 export const FilterSelect = <TValue extends string,>({
   ariaLabel,
-  className = "sm:w-48",
+  className = "w-full xl:w-48",
   onChange,
   options,
   value,

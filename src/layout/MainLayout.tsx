@@ -94,7 +94,7 @@ const HeaderAvatar = ({ avatar, name }: HeaderAvatarProps) => {
 
 export const MainLayout = ({ children }: Props) => {
   const [sidebarOpen, setSidebarOpen] = useState(() =>
-    typeof window === "undefined" ? true : window.innerWidth >= 768,
+    typeof window === "undefined" ? true : window.innerWidth >= 1280,
   );
   const { isDarkMode, toggleTheme } = useTheme();
 
@@ -123,7 +123,7 @@ export const MainLayout = ({ children }: Props) => {
   const todayLabel = getTodayLabel();
 
   useEffect(() => {
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 1280) {
       setSidebarOpen(false);
     }
   }, [location.pathname]);
@@ -134,7 +134,7 @@ export const MainLayout = ({ children }: Props) => {
         <button
           type="button"
           aria-label="Fechar menu"
-          className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[1px] md:hidden"
+          className="fixed inset-0 z-30 bg-slate-950/45 backdrop-blur-[1px] xl:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -151,7 +151,7 @@ export const MainLayout = ({ children }: Props) => {
               type="button"
               aria-label="Abrir menu"
               onClick={() => setSidebarOpen(true)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-(--color-text-primary) transition-colors hover:bg-(--color-background) md:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-(--color-text-primary) transition-colors hover:bg-(--color-background) xl:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>

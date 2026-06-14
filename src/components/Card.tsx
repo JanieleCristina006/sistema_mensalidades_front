@@ -1,4 +1,10 @@
-import type { ReactNode } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -8,12 +14,13 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Tooltip } from "./ui/Tooltip";
 
 type CardTone = "primary" | "success" | "warning" | "info" | "plans";
 
 type CardProps = {
   title: string;
-  value: string;
+  value: ReactNode;
   description?: string;
   tone?: CardTone;
   to?: string;
@@ -66,6 +73,13 @@ const toneStyles: Record<
   },
 };
 
+const hasOverflow = (element: HTMLElement | null) =>
+  Boolean(
+    element &&
+      (element.scrollWidth > element.clientWidth ||
+        element.scrollHeight > element.clientHeight),
+  );
+
 export const Card = ({
   title,
   value,
@@ -74,11 +88,67 @@ export const Card = ({
   to,
 }: CardProps) => {
   const colors = toneStyles[tone];
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  const descriptionRef = useRef<HTMLSpanElement>(null);
+  const valueRef = useRef<HTMLHeadingElement>(null);
+  const [truncatedFields, setTruncatedFields] = useState({
+    description: false,
+    title: false,
+    value: false,
+  });
+  const isTextValue = typeof value === "string" || typeof value === "number";
+
+  const updateTruncation = useCallback(() => {
+    const nextTruncatedFields = {
+      description: hasOverflow(descriptionRef.current),
+      title: hasOverflow(titleRef.current),
+      value: hasOverflow(valueRef.current),
+    };
+
+    setTruncatedFields((currentFields) =>
+      currentFields.description === nextTruncatedFields.description &&
+      currentFields.title === nextTruncatedFields.title &&
+      currentFields.value === nextTruncatedFields.value
+        ? currentFields
+        : nextTruncatedFields,
+    );
+  }, []);
+
+  useLayoutEffect(() => {
+    updateTruncation();
+
+    const elements = [
+      titleRef.current,
+      descriptionRef.current,
+      valueRef.current,
+    ].filter((element): element is HTMLElement => Boolean(element));
+
+    if (elements.length === 0 || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const resizeObserver = new ResizeObserver(updateTruncation);
+    elements.forEach((element) => resizeObserver.observe(element));
+
+    return () => resizeObserver.disconnect();
+  }, [description, title, updateTruncation, value]);
+
   const cardClassName =
     "group relative block min-h-25 min-w-0 overflow-hidden rounded-xl px-4 py-3 text-left no-underline shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-ring)] focus:ring-offset-2 focus:ring-offset-[var(--color-background)]";
   const cardStyle = {
     background: colors.gradient,
   };
+  const hasCardTooltip =
+    truncatedFields.description ||
+    truncatedFields.title ||
+    truncatedFields.value;
+  const tooltipContent = hasCardTooltip ? (
+    <div className="space-y-1 text-left">
+      {truncatedFields.title && <p>{title}</p>}
+      {truncatedFields.description && description && <p>{description}</p>}
+      {truncatedFields.value && isTextValue && <p>{value}</p>}
+    </div>
+  ) : null;
   const cardContent = (
     <>
       <div
@@ -101,7 +171,10 @@ export const Card = ({
               {colors.icon}
             </div>
 
-            <p className="min-w-0 truncate text-xs font-semibold text-white/80">
+            <p
+              ref={titleRef}
+              className="min-w-0 truncate text-xs font-semibold text-white/80"
+            >
               {title}
             </p>
           </div>
@@ -109,7 +182,10 @@ export const Card = ({
           {(description || to) && (
             <div className="flex shrink-0 items-center gap-1.5">
               {description && (
-                <span className="text-xs font-semibold text-white/75">
+                <span
+                  ref={descriptionRef}
+                  className="max-w-[7rem] truncate text-xs font-semibold text-white/75"
+                >
                   {description}
                 </span>
               )}
@@ -127,33 +203,39 @@ export const Card = ({
         </div>
 
         <div className="mt-4">
-          <h2 className="truncate text-2xl font-bold leading-none tracking-tight text-white">
-            {value}
-          </h2>
+          {isTextValue ? (
+            <h2
+              ref={valueRef}
+              className="truncate text-2xl font-bold leading-none tracking-tight text-white"
+            >
+              {value}
+            </h2>
+          ) : (
+            <div className="flex h-7 items-center">{value}</div>
+          )}
         </div>
       </div>
     </>
   );
 
-  if (to) {
-    return (
-      <Link
-        to={to}
-        aria-label={`Abrir ${title}`}
-        className={cardClassName}
-        style={cardStyle}
-      >
-        {cardContent}
-      </Link>
-    );
-  }
-
-  return (
-    <div
+  const cardElement = to ? (
+    <Link
+      to={to}
+      aria-label={`Abrir ${title}`}
       className={cardClassName}
       style={cardStyle}
     >
       {cardContent}
+    </Link>
+  ) : (
+    <div className={cardClassName} style={cardStyle}>
+      {cardContent}
     </div>
+  );
+
+  return (
+    <Tooltip content={tooltipContent} disabled={!hasCardTooltip}>
+      {cardElement}
+    </Tooltip>
   );
 };

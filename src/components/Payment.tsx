@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+import { Spinner } from "./Spnnier";
+
 export type PagamentoRecente = {
   cliente: string;
   id: number;
@@ -78,8 +80,8 @@ export const PagamentosRecentes = ({
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 2xl:space-y-3">
         {isLoading ? (
-          <div className="flex h-45 items-center justify-center text-sm font-semibold text-(--color-text-secondary)">
-            Carregando dados...
+          <div className="flex h-45 items-center justify-center">
+            <Spinner />
           </div>
         ) : pagamentos.length > 0 ? (
           pagamentos.map((pagamento) => {

@@ -17,7 +17,7 @@ export const Paginacao = ({
   };
 
   return (
-    <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
+    <div className="flex w-full min-w-0 max-w-full items-center justify-between gap-2 overflow-x-auto pb-1 sm:w-auto sm:justify-start">
       <button
         type="button"
         disabled={paginaAtual === 1}

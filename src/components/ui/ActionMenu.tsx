@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { Tooltip } from "./Tooltip";
 
 export type ActionMenuItem = {
+  disabled?: boolean;
+  disabledReason?: string;
   hidden?: boolean;
   icon: LucideIcon;
   label: string;
@@ -115,14 +117,24 @@ export const ActionMenu = ({
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const tone = item.tone ?? "default";
+          const isDisabled = Boolean(item.disabled);
 
           return (
             <button
               key={item.label}
               type="button"
+              disabled={isDisabled}
+              title={isDisabled ? item.disabledReason : undefined}
               role="menuitem"
-              onClick={item.onClick}
-              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left ${itemToneClasses[tone]}`}
+              onClick={() => {
+                onToggle();
+                item.onClick();
+              }}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left ${
+                isDisabled
+                  ? "cursor-not-allowed text-[var(--color-text-secondary)] opacity-50"
+                  : itemToneClasses[tone]
+              }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
               {item.label}

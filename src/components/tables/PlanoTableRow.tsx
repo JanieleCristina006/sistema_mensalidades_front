@@ -8,6 +8,7 @@ import { getStatusPlanoStyle } from "../../utils/statusPlano";
 import { ActionMenu } from "../ui/ActionMenu";
 import { StatusBadge } from "../ui/StatusBadge";
 import { TruncatedText } from "../ui/TruncatedText";
+import { READ_ONLY_VISITOR_MESSAGE } from "../../utils/guestAccess";
 
 type PlanoTableRowProps = {
   isMenuOpen: boolean;
@@ -17,6 +18,7 @@ type PlanoTableRowProps = {
   onToggleMenu: () => void;
   onVisualizar: (plano: Plano) => void;
   plano: Plano;
+  readOnly?: boolean;
 };
 
 export const PlanoTableRow = ({
@@ -26,6 +28,7 @@ export const PlanoTableRow = ({
   onToggleMenu,
   onVisualizar,
   plano,
+  readOnly = false,
 }: PlanoTableRowProps) => {
   const statusPlano = getStatusPlanoStyle(plano.status);
 
@@ -90,11 +93,15 @@ export const PlanoTableRow = ({
               onClick: () => onVisualizar(plano),
             },
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               icon: Pencil,
               label: "Editar",
               onClick: () => onEditar(plano),
             },
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               icon: SlidersHorizontal,
               label: "Alterar status",
               onClick: () => onAlterarStatus(plano),

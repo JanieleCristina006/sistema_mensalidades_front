@@ -6,6 +6,7 @@ import type {
   AdministradorFormData,
 } from "../types/administradores";
 import { editarAdministradorSchema } from "../schemas/formSchemas";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
@@ -25,6 +26,7 @@ export const EditarAdministradorModal = ({
   onClose,
   onSalvar,
 }: EditarAdministradorModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [dadosAdministrador, setDadosAdministrador] =
     useState<AdministradorFormData>({
       avatar: administrador.avatar ?? "",
@@ -113,7 +115,7 @@ export const EditarAdministradorModal = ({
               type="file"
               accept="image/*"
               onChange={(event) => setAvatar(event.target.files?.[0])}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="sr-only"
             />
 
@@ -149,7 +151,7 @@ export const EditarAdministradorModal = ({
               required
               value={dadosAdministrador.nome}
               onChange={(event) => setField("nome", event.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -167,7 +169,7 @@ export const EditarAdministradorModal = ({
               required
               value={dadosAdministrador.email}
               onChange={(event) => setField("email", event.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -176,7 +178,7 @@ export const EditarAdministradorModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar alterações"}
-          disabled={loading || !isFormValid}
+          disabled={loading || isReadOnlyVisitor || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

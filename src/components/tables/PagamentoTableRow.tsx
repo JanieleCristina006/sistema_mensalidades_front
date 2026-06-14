@@ -9,10 +9,12 @@ import { ActionMenu } from "../ui/ActionMenu";
 import { AvatarInitials } from "../ui/AvatarInitials";
 import { StatusBadge } from "../ui/StatusBadge";
 import { TruncatedText } from "../ui/TruncatedText";
+import { READ_ONLY_VISITOR_MESSAGE } from "../../utils/guestAccess";
 
 type PagamentoTableRowProps = {
   isMenuOpen: boolean;
   onConfirmarPagamento: (pagamento: Pagamento) => void;
+  readOnly?: boolean;
   onToggleMenu: () => void;
   onVisualizar: (pagamento: Pagamento) => void;
   pagamento: Pagamento;
@@ -34,6 +36,7 @@ export const PagamentoTableRow = ({
   onToggleMenu,
   onVisualizar,
   pagamento,
+  readOnly = false,
 }: PagamentoTableRowProps) => {
   const status = pagamentoStatusStyle[pagamento.status];
   const cpfCliente = formatarCpf(pagamento.cpfCliente);
@@ -103,6 +106,8 @@ export const PagamentoTableRow = ({
               onClick: () => onVisualizar(pagamento),
             },
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               hidden: pagamento.status !== "PENDING",
               icon: CheckCircle2,
               label: "Confirmar pagamento",

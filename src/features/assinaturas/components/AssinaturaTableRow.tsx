@@ -8,11 +8,13 @@ import { ActionMenu } from "../../../components/ui/ActionMenu";
 import { AvatarInitials } from "../../../components/ui/AvatarInitials";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import { TruncatedText } from "../../../components/ui/TruncatedText";
+import { READ_ONLY_VISITOR_MESSAGE } from "../../../utils/guestAccess";
 
 type AssinaturaTableRowProps = {
   assinatura: Assinatura;
   isMenuOpen: boolean;
   onCancelar: (assinatura: Assinatura) => void;
+  readOnly?: boolean;
   onToggleMenu: () => void;
   onVisualizar: (assinatura: Assinatura) => void;
 };
@@ -23,6 +25,7 @@ export const AssinaturaTableRow = ({
   onCancelar,
   onToggleMenu,
   onVisualizar,
+  readOnly = false,
 }: AssinaturaTableRowProps) => {
   const status = getStatusAssinaturaStyle(assinatura.status);
   const assinaturaCancelada = assinatura.status === "CANCELLED";
@@ -90,6 +93,8 @@ export const AssinaturaTableRow = ({
               onClick: () => onVisualizar(assinatura),
             },
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               hidden: assinaturaCancelada,
               icon: Ban,
               label: "Cancelar",

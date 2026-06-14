@@ -10,7 +10,7 @@ type SearchInputProps = Omit<
 
 export const SearchInput = ({
   className = "",
-  containerClassName = "min-w-0 sm:w-72",
+  containerClassName = "min-w-0 w-full xl:w-72",
   ...props
 }: SearchInputProps) => {
   return (

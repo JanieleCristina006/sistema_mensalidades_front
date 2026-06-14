@@ -3,10 +3,12 @@ import type { Administrador } from "../../types/administradores";
 import { ActionMenu } from "../ui/ActionMenu";
 import { AvatarInitials } from "../ui/AvatarInitials";
 import { TruncatedText } from "../ui/TruncatedText";
+import { READ_ONLY_VISITOR_MESSAGE } from "../../utils/guestAccess";
 
 type AdministradorTableRowProps = {
   admin: Administrador;
   isMenuOpen: boolean;
+  readOnly?: boolean;
   onEditar: (admin: Administrador) => void;
   onExcluir: (admin: Administrador) => void;
   onToggleMenu: () => void;
@@ -20,11 +22,12 @@ export const AdministradorTableRow = ({
   onExcluir,
   onToggleMenu,
   onVisualizar,
+  readOnly = false,
 }: AdministradorTableRowProps) => {
   return (
     <tr className="transition-colors hover:bg-[var(--color-background)]">
       <td className="px-3 py-3 md:px-4">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <div className="relative">
             {admin.avatar ? (
               <img
@@ -75,11 +78,15 @@ export const AdministradorTableRow = ({
               onClick: () => onVisualizar(admin),
             },
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               icon: Pencil,
               label: "Editar",
               onClick: () => onEditar(admin),
             },
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               icon: Trash2,
               label: "Excluir",
               onClick: () => onExcluir(admin),

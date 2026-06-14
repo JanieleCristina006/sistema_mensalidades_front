@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import { Mail, Send, ShieldCheck, UserRound } from "lucide-react";
 
 import { recuperarSenhaSchema } from "../schemas/formSchemas";
-import { getAuthUser } from "../utils/authToken";
+import { getAuthUser, isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 const API_URL =
@@ -17,6 +17,7 @@ const getFirstText = (...values: Array<string | null | undefined>) =>
 
 export const MinhaConta = () => {
   const authUser = getAuthUser();
+  const isReadOnlyVisitor = isGuestUser();
   const adminName =
     getFirstText(authUser?.nome, authUser?.name) ||
     authUser?.email?.split("@")[0] ||
@@ -69,7 +70,7 @@ export const MinhaConta = () => {
       aria-label="Minha conta"
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(260px,0.75fr)_minmax(0,1fr)]">
-        <aside className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-sm sm:rounded-2xl sm:p-5">
+        <aside className="rounded-xl border border-(--color-border) bg-(--color-surface) p-4 shadow-sm sm:rounded-2xl sm:p-5">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
               <ShieldCheck className="h-6 w-6" aria-hidden="true" />
@@ -141,7 +142,7 @@ export const MinhaConta = () => {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="admin@email.com"
-                disabled={loading}
+                disabled={loading || isReadOnlyVisitor}
                 className="h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] pl-12 pr-4 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)] focus:ring-4 focus:ring-[var(--color-ring)] disabled:cursor-not-allowed disabled:opacity-70"
               />
             </div>
@@ -160,7 +161,7 @@ export const MinhaConta = () => {
 
             <button
               type="submit"
-              disabled={loading || !isFormValid}
+              disabled={loading || isReadOnlyVisitor || !isFormValid}
               className="flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden="true" />

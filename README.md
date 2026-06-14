@@ -17,6 +17,7 @@ Para demonstrações, o modo visitante exibe um aviso global de somente leitura 
 * Recuperação e redefinição de senha por e-mail.
 * Área "Minha conta" para solicitar redefinição de senha dentro da plataforma.
 * Dashboard com indicadores de clientes, assinaturas, pagamentos e receita.
+* Cards do dashboard com tooltip no card inteiro quando algum texto estiver truncado.
 * Gráfico de receita mensal com ApexCharts.
 * Cadastro, edição, visualização, filtros e paginação de clientes.
 * Cadastro, edição, visualização e alteração de status de planos.
@@ -71,7 +72,7 @@ O modo visitante foi criado para permitir que outras pessoas conheçam a platafo
 No login, use a opção de entrar como visitante. A sessão visitante permite:
 
 * Visualizar dashboard, listas, detalhes e dados cadastrados.
-* Navegar por clientes, planos, assinaturas, pagamentos e administradores.
+* Navegar por clientes, planos, assinaturas, pagamentos, administradores e Minha conta.
 * Alternar entre tema claro e escuro.
 
 A sessão visitante não deve permitir:
@@ -81,7 +82,10 @@ A sessão visitante não deve permitir:
 * Excluir dados.
 * Alterar status.
 * Confirmar pagamentos.
+* Preencher campos de formulários de criação, edição ou confirmação.
 * Solicitar ações administrativas sensíveis.
+
+Na rota `/minha-conta`, o visitante consegue abrir a tela pelo menu, mas o campo de e-mail e o envio de redefinição permanecem bloqueados.
 
 > Observação: o frontend exibe avisos e bloqueia ações de mutação na interface, mas uma demo pública também deve ter bloqueio no backend para tokens de visitante.
 
@@ -111,6 +115,12 @@ npm run lint
 
 Executa o ESLint no projeto.
 
+```bash
+npm test
+```
+
+Executa lint e build em sequência para validar o projeto antes de publicar.
+
 ## Rotas
 
 | Rota               | Descrição                                              |
@@ -125,6 +135,7 @@ Executa o ESLint no projeto.
 | `/pagamentos`      | Gestão de pagamentos                                   |
 | `/administradores` | Gestão de administradores                              |
 | `/minha-conta`     | Solicitar redefinição de senha do administrador logado |
+| `/404`             | Página de erro para rotas inexistentes                 |
 
 ## Estrutura do Projeto
 

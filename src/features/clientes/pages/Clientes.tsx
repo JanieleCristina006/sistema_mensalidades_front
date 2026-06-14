@@ -39,8 +39,11 @@ import { Spinner } from "../../../components/Spnnier";
 import { usePagination } from "../../../hooks/usePagination";
 
 import { useRowActionMenu } from "../../../hooks/useRowActionMenu";
-import { getAuthToken } from "../../../utils/authToken";
-import { ensureCanMutate } from "../../../utils/guestAccess";
+import { getAuthToken, isGuestUser } from "../../../utils/authToken";
+import {
+  READ_ONLY_VISITOR_MESSAGE,
+  ensureCanMutate,
+} from "../../../utils/guestAccess";
 
 import type {
   ClienteComStatusAssinatura,
@@ -81,6 +84,7 @@ const getApiErrorMessage = (data: unknown, fallback: string) =>
     : fallback;
 
 export const Clientes = () => {
+  const isReadOnlyVisitor = isGuestUser();
   const [clientes, setClientes] =
     useState<
       ClienteComStatusAssinatura[]
@@ -203,10 +207,9 @@ export const Clientes = () => {
         );
 
         setPlanos(planosData);
-      } catch (error) {
-        console.log(
-          "Erro ao carregar dados:",
-          error
+      } catch {
+        toast.error(
+          "Erro ao carregar clientes e planos."
         );
       } finally {
         setLoading(false);
@@ -353,8 +356,10 @@ export const Clientes = () => {
         setClienteEditando(
           null
         );
-      } catch (error) {
-        console.log(error);
+      } catch {
+        toast.error(
+          "Erro ao atualizar cliente."
+        );
       }
     };
 
@@ -569,6 +574,29 @@ export const Clientes = () => {
       });
     };
 
+  const abrirNovoCliente = () => {
+    closeMenu();
+    if (!ensureCanMutate()) return;
+
+    setModalAberto(true);
+  };
+
+  const abrirEdicaoCliente = (cliente: ClienteComStatusAssinatura) => {
+    closeMenu();
+    if (!ensureCanMutate()) return;
+
+    setClienteEditando(cliente);
+  };
+
+  const abrirAlteracaoStatusCliente = (
+    cliente: ClienteComStatusAssinatura
+  ) => {
+    closeMenu();
+    if (!ensureCanMutate()) return;
+
+    setClienteAlterandoStatus(cliente);
+  };
+
   return (
     <>
       <ListPanel
@@ -589,11 +617,9 @@ export const Clientes = () => {
 
             <PrimaryButton
               icon={Plus}
-              onClick={() =>
-                setModalAberto(
-                  true
-                )
-              }
+              onClick={abrirNovoCliente}
+              disabled={isReadOnlyVisitor}
+              title={isReadOnlyVisitor ? READ_ONLY_VISITOR_MESSAGE : undefined}
             >
               Novo cliente
             </PrimaryButton>
@@ -631,7 +657,8 @@ export const Clientes = () => {
             <Spinner />
           </div>
         ) : (
-          <table className="w-full table-fixed text-left">
+          <div className="min-w-0 overflow-x-auto">
+            <table className="w-full min-w-[34rem] table-fixed text-left md:min-w-[48rem] xl:min-w-full">
             <thead className="bg-(--color-background) text-xs uppercase tracking-wide text-(--color-text-secondary)">
               <tr>
                 <th className="w-[78%] px-3 py-3 md:w-[28%] md:px-4">
@@ -683,11 +710,12 @@ export const Clientes = () => {
                       setClienteVisualizando
                     }
                     onEditar={
-                      setClienteEditando
+                      abrirEdicaoCliente
                     }
                     onExcluir={
-                      setClienteAlterandoStatus
+                      abrirAlteracaoStatusCliente
                     }
+                    readOnly={isReadOnlyVisitor}
                   />
                 )
               )}
@@ -700,7 +728,8 @@ export const Clientes = () => {
                 />
               )}
             </tbody>
-          </table>
+            </table>
+          </div>
         )}
       </ListPanel>
 

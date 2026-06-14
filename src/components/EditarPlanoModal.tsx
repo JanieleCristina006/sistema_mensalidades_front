@@ -10,6 +10,7 @@ import { ModalShell } from "./ui/ModalShell";
 
 import type { Plano } from "../types/planos";
 import { editarPlanoSchema } from "../schemas/formSchemas";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 type EditarPlanoModalProps = {
@@ -37,6 +38,7 @@ export const EditarPlanoModal = ({
   plano,
   onSalvar,
 }: EditarPlanoModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [carregando, setCarregando] = useState(false);
 
   const [dadosPlano, setDadosPlano] = useState<PlanoFormValues>({
@@ -113,12 +115,16 @@ export const EditarPlanoModal = ({
       onClose={onClose}
     >
       <form onSubmit={salvarPlano} className="space-y-6">
-        <PlanoFormFields plano={dadosPlano} setPlano={setDadosPlano} />
+        <PlanoFormFields
+          plano={dadosPlano}
+          setPlano={setDadosPlano}
+          disabled={carregando || isReadOnlyVisitor}
+        />
 
         <ModalActions
           confirmIcon={Check}
           confirmLabel={carregando ? "Salvando..." : "Salvar alterações"}
-          disabled={carregando || !isFormValid}
+          disabled={carregando || isReadOnlyVisitor || !isFormValid}
           loading={carregando}
           onCancel={onClose}
         />

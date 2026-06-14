@@ -9,7 +9,7 @@ import {
 import { toast } from "react-toastify";
 
 import type { ClienteComStatusAssinatura } from "../types/clientes";
-import { getAuthToken } from "../../../utils/authToken";
+import { getAuthToken, isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 
 import { ModalActions } from "../../../components/ui/ModalActions";
@@ -34,6 +34,7 @@ export const AlterarStatusClienteModal = ({
   onClose,
   onConfirmar,
 }: AlterarStatusClienteModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [loading, setLoading] =
     useState(false);
 
@@ -206,7 +207,7 @@ export const AlterarStatusClienteModal = ({
             : "success"
         }
         confirmType="button"
-        disabled={loading}
+        disabled={loading || isReadOnlyVisitor}
         loading={loading}
         onCancel={onClose}
         onConfirm={

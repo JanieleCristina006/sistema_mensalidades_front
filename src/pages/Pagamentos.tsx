@@ -16,7 +16,7 @@ import { TableLoadingRow } from "../components/ui/TableLoadingRow";
 import { VisualizarPagamentoModal } from "../components/VisualizarPagamentoModal";
 import { usePagination } from "../hooks/usePagination";
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
-import { getAuthToken } from "../utils/authToken";
+import { getAuthToken, isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 import type {
   ApiPagamento,
@@ -361,6 +361,7 @@ const isPagamentoDeClienteAtivo = (
 };
 
 export const Pagamentos = () => {
+  const isReadOnlyVisitor = isGuestUser();
   const [searchParams, setSearchParams] = useSearchParams();
   const statusUrlParam = searchParams.get("status");
   const mesUrlParam = searchParams.get("mes");
@@ -547,6 +548,8 @@ export const Pagamentos = () => {
 
   const abrirConfirmacaoPagamento = (pagamento: Pagamento) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setPagamentoConfirmando(pagamento);
   };
 
@@ -667,7 +670,7 @@ export const Pagamentos = () => {
 
             <FilterSelect
               ariaLabel="Filtrar pagamentos por mês"
-              className="sm:w-44"
+              className="w-full xl:w-44"
               value={mesFiltro}
               options={monthFilterOptions}
               onChange={handleMesFiltroChange}
@@ -687,8 +690,8 @@ export const Pagamentos = () => {
           />
         }
       >
-        <div className="min-w-0">
-          <table className="w-full table-fixed text-left">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full min-w-[42rem] table-fixed text-left md:min-w-[56rem] xl:min-w-full">
             <thead className="bg-(--color-background) text-xs uppercase tracking-wide text-(--color-text-secondary)">
               <tr>
                 <th className="w-[58%] px-3 py-3 font-semibold sm:w-[34%] sm:px-4 md:w-[28%] xl:w-[24%]">
@@ -727,6 +730,7 @@ export const Pagamentos = () => {
                     onToggleMenu={() => toggleMenu(pagamento.id)}
                     onConfirmarPagamento={abrirConfirmacaoPagamento}
                     onVisualizar={abrirVisualizacaoPagamento}
+                    readOnly={isReadOnlyVisitor}
                   />
                 ))
               ) : (

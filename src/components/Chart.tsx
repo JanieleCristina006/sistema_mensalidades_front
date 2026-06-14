@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import Chart from "react-apexcharts";
 import type { ApexOptions } from "apexcharts";
 
+import { Spinner } from "./Spnnier";
+
 export type RevenuePoint = {
   month: string;
   revenue: number;
@@ -97,12 +99,12 @@ export const Grafico = ({ data, isLoading = false }: GraficoProps) => {
             Receita mensal
           </h2>
           <p className="mt-1 text-sm text-(--color-text-secondary)">
-            Evolucao da receita nos ultimos {period} meses
+            Evolução da receita nos últimos {period} meses
           </p>
         </div>
 
         <label className="flex items-center gap-2 text-sm font-medium text-(--color-text-secondary)">
-          Periodo
+          Período
           <select
             value={period}
             onChange={(event) => setPeriod(event.target.value as PeriodFilter)}
@@ -117,8 +119,8 @@ export const Grafico = ({ data, isLoading = false }: GraficoProps) => {
 
       <div className="h-[240px] min-h-0 min-w-0 overflow-hidden md:h-[280px] xl:h-auto xl:flex-1">
         {isLoading ? (
-          <div className="flex h-full items-center justify-center text-sm font-semibold text-(--color-text-secondary)">
-            Carregando dados...
+          <div className="flex h-full items-center justify-center">
+            <Spinner />
           </div>
         ) : (
           <Chart options={options} series={series} type="area" height="100%" />

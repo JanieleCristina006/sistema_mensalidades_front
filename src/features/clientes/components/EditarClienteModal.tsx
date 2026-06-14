@@ -9,6 +9,7 @@ import type {
 } from "../types/clientes";
 
 import { clienteEditSchema } from "../schemas/clienteEditSchema";
+import { isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 
 import { ModalActions } from "../../../components/ui/ModalActions";
@@ -25,6 +26,7 @@ export const EditarClienteModal = ({
   onClose,
   onSalvar,
 }: EditarClienteModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [dadosCliente, setDadosCliente] = useState<NovoCliente>({
     nome: cliente.nome,
     email: cliente.email,
@@ -99,7 +101,7 @@ export const EditarClienteModal = ({
                   nome: e.target.value,
                 }))
               }
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
               placeholder="Nome do cliente"
             />
@@ -124,7 +126,7 @@ export const EditarClienteModal = ({
                   email: e.target.value,
                 }))
               }
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
               placeholder="cliente@email.com"
             />
@@ -149,7 +151,7 @@ export const EditarClienteModal = ({
                   cpf: value,
                 }))
               }
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors focus:border-[var(--color-primary)]"
               placeholder="000.000.000-00"
             />
@@ -174,7 +176,7 @@ export const EditarClienteModal = ({
                   telefone: value,
                 }))
               }
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors focus:border-[var(--color-primary)]"
               placeholder="(00) 00000-0000"
             />
@@ -184,7 +186,7 @@ export const EditarClienteModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar alterações"}
-          disabled={loading || !isFormValid}
+          disabled={loading || isReadOnlyVisitor || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

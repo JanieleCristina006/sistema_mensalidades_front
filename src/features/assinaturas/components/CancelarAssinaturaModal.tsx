@@ -1,5 +1,6 @@
 import { AlertTriangle, Ban } from "lucide-react";
 import type { Assinatura } from "../types/assinaturas";
+import { isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 import { ModalActions } from "../../../components/ui/ModalActions";
 import { ModalShell } from "../../../components/ui/ModalShell";
@@ -15,6 +16,7 @@ export const CancelarAssinaturaModal = ({
   onClose,
   onConfirmar,
 }: CancelarAssinaturaModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const clienteNome = assinatura.client?.nome ?? "-";
   const planoNome = assinatura.plano?.nome ?? "-";
 
@@ -49,6 +51,7 @@ export const CancelarAssinaturaModal = ({
         confirmLabel="Cancelar assinatura"
         confirmTone="danger"
         confirmType="button"
+        disabled={isReadOnlyVisitor}
         onCancel={onClose}
         onConfirm={() => {
           if (!ensureCanMutate()) return;

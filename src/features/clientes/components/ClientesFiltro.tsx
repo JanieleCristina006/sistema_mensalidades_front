@@ -29,10 +29,10 @@ export const ClientesFiltro = ({
   onStatusChange,
 }: ClientesFiltroProps) => {
   return (
-    <div className="flex w-full flex-col gap-3 lg:w-auto lg:flex-row lg:items-center">
+    <div className="flex w-full min-w-0 flex-col gap-3 xl:w-auto xl:flex-row xl:items-center">
 
       <SearchInput
-        containerClassName="w-full lg:w-80"
+        containerClassName="w-full xl:w-80"
         placeholder="Buscar por nome, email ou CPF..."
         value={busca}
         onChange={(event) => onBuscaChange(event.target.value)}
@@ -40,7 +40,7 @@ export const ClientesFiltro = ({
 
       <FilterSelect
         ariaLabel="Filtrar clientes por status"
-        className="w-full lg:w-48"
+        className="w-full xl:w-48"
         value={status}
         options={statusOptions}
         onChange={onStatusChange}

@@ -11,6 +11,7 @@ import type { ClienteComStatusAssinatura } from "../types/clientes";
 import { ActionMenu } from "../../../components/ui/ActionMenu";
 import { AvatarInitials } from "../../../components/ui/AvatarInitials";
 import { TruncatedText } from "../../../components/ui/TruncatedText";
+import { READ_ONLY_VISITOR_MESSAGE } from "../../../utils/guestAccess";
 
 
 const formatCPF = (cpf: string) =>
@@ -77,6 +78,7 @@ type ClienteTableRowProps = {
   cliente: ClienteComStatusAssinatura;
 
   isMenuOpen: boolean;
+  readOnly?: boolean;
 
   onEditar: (
     cliente: ClienteComStatusAssinatura
@@ -100,6 +102,7 @@ export const ClienteTableRow = ({
   onExcluir,
   onToggleMenu,
   onVisualizar,
+  readOnly = false,
 }: ClienteTableRowProps) => {
   const clienteAtivo =
     cliente.status === "ACTIVE";
@@ -109,17 +112,17 @@ export const ClienteTableRow = ({
 
       {/* CLIENTE */}
       <td className="px-3 py-3 md:px-4">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <AvatarInitials
             name={cliente.nome}
           />
 
           <div className="flex min-w-0 flex-col">
-            <TruncatedText className="block max-w-[9rem] truncate font-semibold text-(--color-text-primary) sm:max-w-45">
+            <TruncatedText className="block truncate font-semibold text-(--color-text-primary)">
               {cliente.nome}
             </TruncatedText>
 
-            <TruncatedText className="block max-w-[9rem] truncate text-xs text-(--color-text-secondary) sm:max-w-45 md:hidden">
+            <TruncatedText className="block truncate text-xs text-(--color-text-secondary) md:hidden">
               {cliente.email}
             </TruncatedText>
           </div>
@@ -128,7 +131,7 @@ export const ClienteTableRow = ({
 
       {/* EMAIL */}
       <td className="hidden px-4 py-3 text-sm text-(--color-text-secondary) md:table-cell">
-        <TruncatedText className="block max-w-55 truncate">
+        <TruncatedText className="block truncate">
           {cliente.email}
         </TruncatedText>
       </td>
@@ -176,6 +179,8 @@ export const ClienteTableRow = ({
             },
 
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               icon: Pencil,
 
               label: "Editar",
@@ -185,6 +190,8 @@ export const ClienteTableRow = ({
             },
 
             {
+              disabled: readOnly,
+              disabledReason: READ_ONLY_VISITOR_MESSAGE,
               icon: clienteAtivo
                 ? UserX
                 : UserCheck,

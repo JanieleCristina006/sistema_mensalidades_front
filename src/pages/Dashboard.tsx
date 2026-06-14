@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 import { Card } from "../components/Card";
-import { Grafico, type RevenuePoint } from "../components/Chart";
+import { Spinner } from "../components/Spnnier";
+import type { RevenuePoint } from "../components/Chart";
 import {
   PagamentosRecentes,
   type PagamentoRecente,
@@ -12,6 +13,12 @@ import type { PaymentStatus } from "../types/pagamentos";
 
 const API_URL =
   "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
+
+const Grafico = lazy(() =>
+  import("../components/Chart").then((module) => ({
+    default: module.Grafico,
+  })),
+);
 
 type ApiErrorResponse = {
   error?: string;
@@ -62,6 +69,12 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
 });
 
 const integerFormatter = new Intl.NumberFormat("pt-BR");
+
+const ChartFallback = () => (
+  <section className="flex min-h-[20rem] min-w-0 items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface) p-4 text-sm font-semibold text-(--color-text-secondary) shadow-sm xl:h-96 2xl:h-[28rem]">
+    <Spinner />
+  </section>
+);
 
 const parseApiResponse = (body: string): unknown => {
   try {
@@ -433,11 +446,13 @@ export const Dashboard = () => {
     [pagamentos],
   );
 
-  const loadingValue = isLoading ? "..." : undefined;
+  const loadingValue = isLoading ? (
+    <Spinner color="#FFFFFF" size={24} stroke={4} />
+  ) : undefined;
 
   return (
     <div className="min-w-0 space-y-4 p-3 sm:p-4 2xl:p-6">
-      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         <Card
           title="Total de clientes"
           value={loadingValue ?? integerFormatter.format(metricas.totalClientes)}
@@ -506,7 +521,9 @@ export const Dashboard = () => {
       </div>
 
       <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)]">
-        <Grafico data={receitaPorMes} isLoading={isLoading} />
+        <Suspense fallback={<ChartFallback />}>
+          <Grafico data={receitaPorMes} isLoading={isLoading} />
+        </Suspense>
         <PagamentosRecentes
           pagamentos={pagamentosRecentes}
           isLoading={isLoading}

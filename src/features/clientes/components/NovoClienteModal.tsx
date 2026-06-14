@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 import { clienteSchema } from "../schemas/clienteSchema";
 
 import type { NovoCliente, PlanoAssinatura } from "../types/clientes";
-import { getAuthToken } from "../../../utils/authToken";
+import { getAuthToken, isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 
 import { ModalActions } from "../../../components/ui/ModalActions";
@@ -30,6 +30,7 @@ export const NovoClienteModal = ({
   onClienteCriado,
   planos,
 }: NovoClienteModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [cliente, setCliente] = useState<NovoCliente>(clienteInicial);
   const [planoId, setPlanoId] = useState(planos[0]?.id ?? 0);
   const [loading, setLoading] = useState(false);
@@ -59,7 +60,6 @@ export const NovoClienteModal = ({
 
     if (!result.success) {
       toast.error("Verifique os campos do formulário");
-      console.log(result.error.format());
       return;
     }
 
@@ -137,7 +137,7 @@ export const NovoClienteModal = ({
               required
               value={cliente.nome}
               onChange={(e) => setField("nome", e.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -156,7 +156,7 @@ export const NovoClienteModal = ({
               required
               value={cliente.email}
               onChange={(e) => setField("email", e.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -176,7 +176,7 @@ export const NovoClienteModal = ({
               placeholder="000.000.000-00"
               value={cliente.cpf}
               onAccept={(value) => setField("cpf", value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -196,7 +196,7 @@ export const NovoClienteModal = ({
               placeholder="(00) 00000-0000"
               value={cliente.telefone}
               onAccept={(value) => setField("telefone", value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -215,7 +215,7 @@ export const NovoClienteModal = ({
                 required
                 value={planoId}
                 onChange={(e) => setPlanoId(Number(e.target.value))}
-                disabled={loading}
+                disabled={loading || isReadOnlyVisitor}
                 className="h-11 w-full appearance-none rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 pr-10 text-sm outline-none focus:border-[var(--color-primary)]"
               >
                 {planos.length === 0 && (
@@ -239,7 +239,7 @@ export const NovoClienteModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar cliente"}
-          disabled={loading || !isFormValid}
+          disabled={loading || isReadOnlyVisitor || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

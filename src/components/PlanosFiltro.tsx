@@ -26,7 +26,7 @@ export const PlanosFiltro = ({
   statusPlano,
 }: PlanosFiltroProps) => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="flex w-full min-w-0 flex-col gap-3 xl:w-auto xl:flex-row xl:items-center">
       <SearchInput
         placeholder="Buscar plano..."
         value={busca}

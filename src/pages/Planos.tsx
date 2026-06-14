@@ -16,12 +16,16 @@ import { VisualizarPlanoModal } from "../components/VisualizarPlanoModal";
 
 import { usePagination } from "../hooks/usePagination";
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
-import { getAuthToken } from "../utils/authToken";
-import { ensureCanMutate } from "../utils/guestAccess";
+import { getAuthToken, isGuestUser } from "../utils/authToken";
+import {
+  READ_ONLY_VISITOR_MESSAGE,
+  ensureCanMutate,
+} from "../utils/guestAccess";
 
 import type { Plano, StatusPlanoFiltro } from "../types/planos";
 
 export const Planos = () => {
+  const isReadOnlyVisitor = isGuestUser();
   const [planos, setPlanos] = useState<Plano[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -148,6 +152,8 @@ export const Planos = () => {
 
   const abrirModalNovoPlano = () => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setModalAberto(true);
   };
 
@@ -158,16 +164,22 @@ export const Planos = () => {
 
   const abrirModalEditarPlano = (plano: Plano) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setPlanoEditando(plano);
   };
 
   const abrirModalExcluirPlano = (plano: Plano) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setPlanoExcluindo(plano);
   };
 
   const abrirModalAlterarStatusPlano = (plano: Plano) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setPlanoAlterandoStatus(plano);
   };
 
@@ -258,7 +270,12 @@ export const Planos = () => {
               onStatusPlanoChange={setStatusPlanoFiltro}
             />
 
-            <PrimaryButton icon={Plus} onClick={abrirModalNovoPlano}>
+            <PrimaryButton
+              icon={Plus}
+              onClick={abrirModalNovoPlano}
+              disabled={isReadOnlyVisitor}
+              title={isReadOnlyVisitor ? READ_ONLY_VISITOR_MESSAGE : undefined}
+            >
               Novo plano
             </PrimaryButton>
           </>
@@ -276,8 +293,8 @@ export const Planos = () => {
           />
         }
       >
-        <div>
-          <table className="w-full table-fixed text-left">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full min-w-[40rem] table-fixed text-left md:min-w-[48rem] xl:min-w-full">
             <thead className="bg-[var(--color-background)] text-xs uppercase tracking-wide text-[var(--color-text-secondary)]">
               <tr>
                 <th className="w-[52%] px-3 py-3 font-semibold md:w-[28%] md:px-4">
@@ -320,6 +337,7 @@ export const Planos = () => {
                     onEditar={abrirModalEditarPlano}
                     onAlterarStatus={abrirModalAlterarStatusPlano}
                     onExcluir={abrirModalExcluirPlano}
+                    readOnly={isReadOnlyVisitor}
                   />
                 ))
               ) : (

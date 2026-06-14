@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 
 import { novoAdministradorSchema } from "../schemas/formSchemas";
 import type { AdministradorFormData } from "../types/administradores";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
@@ -24,6 +25,7 @@ export const NovoAdministradorModal = ({
   onClose,
   onSalvar,
 }: NovoAdministradorModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [administrador, setAdministrador] =
     useState<AdministradorFormData>(administradorInicial);
   const [loading, setLoading] = useState(false);
@@ -115,7 +117,7 @@ export const NovoAdministradorModal = ({
               required
               accept="image/*"
               onChange={(event) => setAvatar(event.target.files?.[0])}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="sr-only"
             />
 
@@ -151,7 +153,7 @@ export const NovoAdministradorModal = ({
               required
               value={administrador.nome}
               onChange={(event) => setField("nome", event.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -169,7 +171,7 @@ export const NovoAdministradorModal = ({
               required
               value={administrador.email}
               onChange={(event) => setField("email", event.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -188,7 +190,7 @@ export const NovoAdministradorModal = ({
                 required
                 value={administrador.senha}
                 onChange={(event) => setField("senha", event.target.value)}
-                disabled={loading}
+                disabled={loading || isReadOnlyVisitor}
                 className="h-11 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 pr-12 text-sm outline-none focus:border-[var(--color-primary)]"
               />
 
@@ -197,7 +199,7 @@ export const NovoAdministradorModal = ({
                 aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
                 title={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
                 onClick={() => setMostrarSenha((valor) => !valor)}
-                disabled={loading}
+                disabled={loading || isReadOnlyVisitor}
                 className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-surface)] hover:text-[var(--color-text-primary)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {mostrarSenha ? (
@@ -213,7 +215,7 @@ export const NovoAdministradorModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar administrador"}
-          disabled={loading || !isFormValid}
+          disabled={loading || isReadOnlyVisitor || !isFormValid}
           loading={loading}
           onCancel={onClose}
         />

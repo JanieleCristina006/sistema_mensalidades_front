@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 
 import { novoPlanoSchema } from "../schemas/formSchemas";
 import type { NovoPlano } from "../types/planos";
-import { getAuthToken } from "../utils/authToken";
+import { getAuthToken, isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 
 import { ModalActions } from "./ui/ModalActions";
@@ -24,6 +24,7 @@ const planoInicial: NovoPlano = {
 };
 
 export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [plano, setPlano] = useState<NovoPlano>(planoInicial);
 
   const [bannerFile, setBannerFile] = useState<File | null>(null);
@@ -129,7 +130,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
               required
               value={plano.nome}
               onChange={(e) => setField("nome", e.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -146,7 +147,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
               type="file"
               accept="image/*"
               required
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               onChange={(e) => {
                 const file = e.target.files?.[0];
 
@@ -181,7 +182,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
               required
               value={plano.descricao}
               onChange={(e) => setField("descricao", e.target.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="min-h-28 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -207,7 +208,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
               valueIsNumericString
               placeholder="R$ 0,00"
               onValueChange={(values) => setField("preco", values.value)}
-              disabled={loading}
+              disabled={loading || isReadOnlyVisitor}
               className="h-11 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 text-sm outline-none focus:border-[var(--color-primary)]"
             />
           </label>
@@ -217,7 +218,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
           <ModalActions
             confirmIcon={Check}
             confirmLabel={loading ? "Salvando..." : "Salvar plano"}
-            disabled={loading || !isFormValid}
+            disabled={loading || isReadOnlyVisitor || !isFormValid}
             loading={loading}
             onCancel={onClose}
           />

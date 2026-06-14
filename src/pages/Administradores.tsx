@@ -19,8 +19,11 @@ import type {
   Administrador,
   AdministradorFormData,
 } from "../types/administradores";
-import { getAuthToken } from "../utils/authToken";
-import { ensureCanMutate } from "../utils/guestAccess";
+import { getAuthToken, isGuestUser } from "../utils/authToken";
+import {
+  READ_ONLY_VISITOR_MESSAGE,
+  ensureCanMutate,
+} from "../utils/guestAccess";
 
 const API_URL =
   "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
@@ -164,6 +167,7 @@ const extrairAdministrador = (data: unknown) => {
 };
 
 export const Administradores = () => {
+  const isReadOnlyVisitor = isGuestUser();
   const [administradores, setAdministradores] = useState<Administrador[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [busca, setBusca] = useState("");
@@ -249,6 +253,8 @@ export const Administradores = () => {
 
   const abrirNovoAdministrador = () => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setModalNovoAberto(true);
   };
 
@@ -259,11 +265,15 @@ export const Administradores = () => {
 
   const abrirEdicao = (admin: Administrador) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setAdminEditando(admin);
   };
 
   const abrirExclusao = (admin: Administrador) => {
     closeMenu();
+    if (!ensureCanMutate()) return;
+
     setAdminExcluindo(admin);
   };
 
@@ -464,7 +474,12 @@ export const Administradores = () => {
               onChange={(event) => setBusca(event.target.value)}
             />
 
-            <PrimaryButton icon={Plus} onClick={abrirNovoAdministrador}>
+            <PrimaryButton
+              icon={Plus}
+              onClick={abrirNovoAdministrador}
+              disabled={isReadOnlyVisitor}
+              title={isReadOnlyVisitor ? READ_ONLY_VISITOR_MESSAGE : undefined}
+            >
               Novo administrador
             </PrimaryButton>
           </>
@@ -482,8 +497,8 @@ export const Administradores = () => {
           />
         }
       >
-        <div className="min-w-0">
-          <table className="w-full table-fixed text-left">
+        <div className="min-w-0 overflow-x-auto">
+          <table className="w-full min-w-[34rem] table-fixed text-left md:min-w-[44rem] xl:min-w-full">
             <thead className="bg-[var(--color-background)] text-xs uppercase tracking-wide text-[var(--color-text-secondary)]">
               <tr>
                 <th className="w-[78%] px-3 py-3 font-semibold md:w-auto md:px-4">
@@ -514,6 +529,7 @@ export const Administradores = () => {
                     onVisualizar={abrirVisualizacao}
                     onEditar={abrirEdicao}
                     onExcluir={abrirExclusao}
+                    readOnly={isReadOnlyVisitor}
                   />
                 ))
               ) : (

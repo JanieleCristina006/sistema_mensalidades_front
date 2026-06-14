@@ -74,8 +74,8 @@ export const Sidebar = ({
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col justify-between overflow-hidden bg-[linear-gradient(180deg,var(--color-sidebar-start)_0%,var(--color-sidebar-end)_100%)] text-white shadow-2xl transition-[transform,width] duration-300 md:static md:z-auto md:h-screen md:translate-x-0 md:shadow-none ${
-        isOpen ? "translate-x-0 md:w-64" : "-translate-x-full md:w-16"
+      className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col justify-between overflow-hidden bg-[linear-gradient(180deg,var(--color-sidebar-start)_0%,var(--color-sidebar-end)_100%)] text-white shadow-2xl transition-[transform,width] duration-300 xl:static xl:z-auto xl:h-screen xl:translate-x-0 xl:shadow-none ${
+        isOpen ? "translate-x-0 xl:w-64" : "-translate-x-full xl:w-16"
       }`}
     >
       {/* HEADER */}

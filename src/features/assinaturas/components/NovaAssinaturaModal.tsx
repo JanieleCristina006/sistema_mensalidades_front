@@ -9,6 +9,7 @@ import {
 import { toast } from "react-toastify";
 import { novaAssinaturaSchema } from "../../../schemas/formSchemas";
 import { formatarPrecoPlano } from "../../../utils/planoFormatters";
+import { isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 import { ModalActions } from "../../../components/ui/ModalActions";
 import { ModalShell } from "../../../components/ui/ModalShell";
@@ -58,6 +59,7 @@ export const NovaAssinaturaModal = ({
   onSalvar,
   planos,
 }: NovaAssinaturaModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [clienteId, setClienteId] = useState(cliente?.id ?? 0);
   const [planoId, setPlanoId] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -74,6 +76,7 @@ export const NovaAssinaturaModal = ({
     isFormValid &&
     (clientes.length > 0 || Boolean(cliente)) &&
     planos.length > 0 &&
+    !isReadOnlyVisitor &&
     !loading;
 
   const fecharModal = () => {
@@ -135,7 +138,7 @@ export const NovaAssinaturaModal = ({
               value={clienteId}
               onChange={setClienteId}
               options={clientes}
-              disabled={loading || clientes.length === 0}
+              disabled={loading || isReadOnlyVisitor || clientes.length === 0}
               emptyMessage="Nenhum cliente encontrado"
               placeholder="Selecione um cliente"
               searchPlaceholder="Buscar cliente..."
@@ -167,7 +170,7 @@ export const NovaAssinaturaModal = ({
             value={planoId}
             onChange={setPlanoId}
             options={planos}
-            disabled={loading || planos.length === 0}
+            disabled={loading || isReadOnlyVisitor || planos.length === 0}
             emptyMessage="Nenhum plano disponivel"
             placeholder="Selecione um plano"
             renderOption={(plano) =>

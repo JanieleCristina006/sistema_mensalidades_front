@@ -1,4 +1,5 @@
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { isGuestUser } from "../utils/authToken";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
 
@@ -11,6 +12,8 @@ export const VerificarAssinaturasVencidasModal = ({
   onClose,
   onConfirmar,
 }: VerificarAssinaturasVencidasModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
+
   return (
     <ModalShell
       title="Verificar vencidas"
@@ -32,6 +35,7 @@ export const VerificarAssinaturasVencidasModal = ({
         confirmIcon={RefreshCw}
         confirmLabel="Verificar agora"
         confirmType="button"
+        disabled={isReadOnlyVisitor}
         onCancel={onClose}
         onConfirm={onConfirmar}
       />

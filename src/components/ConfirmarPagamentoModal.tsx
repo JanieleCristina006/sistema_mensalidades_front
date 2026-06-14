@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Check, CheckCircle2, ChevronDown } from "lucide-react";
 import { pagamentoSchema } from "../schemas/formSchemas";
 import type { PaymentMethod } from "../types/pagamentos";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -17,6 +18,7 @@ export const ConfirmarPagamentoModal = ({
   onClose,
   onConfirmar,
 }: ConfirmarPagamentoModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [metodo, setMetodo] = useState<PaymentMethod>("PIX");
   const [obs, setObs] = useState("");
   const isFormValid = pagamentoSchema.safeParse({ metodo, obs }).success;
@@ -54,6 +56,7 @@ export const ConfirmarPagamentoModal = ({
             <div className="relative">
               <select
                 value={metodo}
+                disabled={isReadOnlyVisitor}
                 onChange={(event) =>
                   setMetodo(event.target.value as PaymentMethod)
                 }
@@ -79,6 +82,7 @@ export const ConfirmarPagamentoModal = ({
               rows={3}
               value={obs}
               onChange={(event) => setObs(event.target.value)}
+              disabled={isReadOnlyVisitor}
               placeholder="Ex.: pagamento confirmado via comprovante PIX"
               className="resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none transition-colors placeholder:text-[var(--color-text-secondary)] focus:border-[var(--color-primary)]"
             />
@@ -89,7 +93,7 @@ export const ConfirmarPagamentoModal = ({
           confirmIcon={Check}
           confirmLabel="Confirmar pagamento"
           confirmTone="success"
-          disabled={!isFormValid}
+          disabled={isReadOnlyVisitor || !isFormValid}
           onCancel={onClose}
         />
       </form>

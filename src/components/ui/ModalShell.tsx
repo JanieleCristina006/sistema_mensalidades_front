@@ -46,7 +46,7 @@ export const ModalShell = ({
 }: ModalShellProps) => {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgba(8,13,20,0.62)] p-2 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[rgba(8,13,20,0.62)] p-2 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}

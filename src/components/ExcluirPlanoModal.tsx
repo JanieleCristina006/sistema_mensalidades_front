@@ -1,5 +1,6 @@
 import { AlertTriangle, Trash2 } from "lucide-react";
 import type { Plano } from "../types/planos";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -15,6 +16,8 @@ export const ExcluirPlanoModal = ({
   onConfirmar,
   plano,
 }: ExcluirPlanoModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
+
   return (
     <ModalShell
       title="Excluir plano"
@@ -47,6 +50,7 @@ export const ExcluirPlanoModal = ({
         confirmLabel="Excluir"
         confirmTone="danger"
         confirmType="button"
+        disabled={isReadOnlyVisitor}
         onCancel={onClose}
         onConfirm={() => {
           if (!ensureCanMutate()) return;

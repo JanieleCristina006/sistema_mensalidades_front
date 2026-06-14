@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Check, ChevronDown, SlidersHorizontal } from "lucide-react";
 
 import type { Plano, StatusPlano } from "../types/planos";
+import { isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
 import { ModalActions } from "./ui/ModalActions";
 import { ModalShell } from "./ui/ModalShell";
@@ -19,6 +20,7 @@ export const AlterarStatusPlanoModal = ({
   onSalvar,
   plano,
 }: AlterarStatusPlanoModalProps) => {
+  const isReadOnlyVisitor = isGuestUser();
   const [status, setStatus] = useState<StatusPlanoForm>(
     plano.status ?? "NULL",
   );
@@ -66,6 +68,7 @@ export const AlterarStatusPlanoModal = ({
             <div className="relative">
               <select
                 value={status}
+                disabled={loading || isReadOnlyVisitor}
                 onChange={(e) =>
                   setStatus(e.target.value as StatusPlanoForm)
                 }
@@ -86,7 +89,7 @@ export const AlterarStatusPlanoModal = ({
         <ModalActions
           confirmIcon={Check}
           confirmLabel={loading ? "Salvando..." : "Salvar status"}
-          disabled={loading}
+          disabled={loading || isReadOnlyVisitor}
           loading={loading}
           onCancel={onClose}
         />

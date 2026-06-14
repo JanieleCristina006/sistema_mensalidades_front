@@ -12,11 +12,16 @@ export type PlanoFormValues = {
 };
 
 type PlanoFormFieldsProps = {
+  disabled?: boolean;
   plano: PlanoFormValues;
   setPlano: Dispatch<SetStateAction<PlanoFormValues>>;
 };
 
-export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
+export const PlanoFormFields = ({
+  disabled = false,
+  plano,
+  setPlano,
+}: PlanoFormFieldsProps) => {
   return (
     <div className="grid gap-4 p-3 sm:grid-cols-2 sm:p-4">
 
@@ -29,6 +34,7 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
         <input
           type="file"
           accept="image/*"
+          disabled={disabled}
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -64,6 +70,7 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
           type="text"
           required
           value={plano.nome}
+          disabled={disabled}
           onChange={(e) =>
             setPlano((prev) => ({
               ...prev,
@@ -88,6 +95,7 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
           required
           rows={3}
           value={plano.descricao}
+          disabled={disabled}
           onChange={(e) =>
             setPlano((prev) => ({
               ...prev,
@@ -118,6 +126,7 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
           allowNegative={false}
           value={plano.preco}
           valueIsNumericString
+          disabled={disabled}
           onValueChange={(values) =>
             setPlano((prev) => ({
               ...prev,
@@ -137,6 +146,7 @@ export const PlanoFormFields = ({ plano, setPlano }: PlanoFormFieldsProps) => {
 
         <select
           value={plano.status ?? "NULL"}
+          disabled={disabled}
           onChange={(e) => {
             const value = e.target.value;
 
