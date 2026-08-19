@@ -12,6 +12,7 @@ import {
 } from "../components/Payment";
 import { API_URL } from "../config/api";
 import { getAuthToken } from "../utils/authToken";
+import { criarPdfTexto, type PdfBlock } from "../utils/pdf";
 import { normalizarStatusPagamento } from "../utils/statusPagamento";
 
 const Grafico = lazy(() =>
@@ -264,8 +265,6 @@ const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
   year: "numeric",
 });
 
-type CsvValue = number | string | null | undefined;
-
 const formatarDataRelatorio = (data?: string | null) => {
   const dataTexto = String(data ?? "").trim();
 
@@ -280,15 +279,18 @@ const formatarDataRelatorio = (data?: string | null) => {
     : dateTimeFormatter.format(dataParseada);
 };
 
-const formatarCelulaCsv = (value: CsvValue) => {
-  const text = String(value ?? "");
-  const escapedText = text.replace(/"/g, '""');
+type PdfTextBlock = Extract<PdfBlock, { type: "text" }>;
 
-  return /[;"\r\n]/.test(escapedText) ? `"${escapedText}"` : escapedText;
-};
+const criarTextoPdf = (
+  text: string,
+  options: Omit<PdfTextBlock, "text" | "type"> = {},
+): PdfBlock => ({
+  ...options,
+  text,
+  type: "text",
+});
 
-const criarCsv = (linhas: CsvValue[][]) =>
-  linhas.map((linha) => linha.map(formatarCelulaCsv).join(";")).join("\r\n");
+const criarSeparadorPdf = (): PdfBlock => ({ type: "separator" });
 
 const normalizarChaveCliente = (nome: string) =>
   nome
@@ -664,21 +666,12 @@ export const Dashboard = () => {
           getReferenciaReceitaPagamento(pagamento) === referenciaAtual,
       )
       .sort(ordenarPagamentosConfirmados);
-    const linhas: CsvValue[][] = [
-      ["Relatório do dashboard"],
-      ["Gerado em", dateTimeFormatter.format(new Date())],
-      ["Receita referente a", referenciaAtual],
-      [],
-      ["Resumo"],
-      ["Indicador", "Valor"],
+    const resumo = [
       ["Total de clientes", integerFormatter.format(metricas.totalClientes)],
       ["Clientes ativos", integerFormatter.format(metricas.clientesAtivos)],
       ["Planos ativos", integerFormatter.format(metricas.planosAtivos)],
       ["Total de planos", integerFormatter.format(metricas.totalPlanos)],
-      [
-        "Assinaturas ativas",
-        integerFormatter.format(metricas.assinaturasAtivas),
-      ],
+      ["Assinaturas ativas", integerFormatter.format(metricas.assinaturasAtivas)],
       [
         "Assinaturas pendentes",
         integerFormatter.format(metricas.assinaturasPendentes),
@@ -688,43 +681,100 @@ export const Dashboard = () => {
         integerFormatter.format(metricas.pagamentosPendentes),
       ],
       ["Pagamentos falhos", integerFormatter.format(metricas.pagamentosFalhos)],
-      ["Pagamentos pagos no mês", integerFormatter.format(metricas.pagamentosMes)],
-      ["Receita do mês", currencyFormatter.format(metricas.receitaMensal)],
-      [],
-      ["Receita mensal"],
-      ["Mês", "Receita"],
-      ...receitaPorMes.map(
-        (item): CsvValue[] => [
-          item.month,
-          currencyFormatter.format(item.revenue),
-        ],
-      ),
-      [],
-      ["Pagamentos confirmados no mês"],
-      ["ID", "Cliente", "Plano", "Referência", "Data", "Valor", "Status"],
-      ...pagamentosConfirmadosMes.map(
-        (pagamento): CsvValue[] => [
-          Number(pagamento.id),
-          getPagamentoClienteNome(pagamento) || "-",
-          getPagamentoPlanoNome(pagamento) || "-",
-          getReferenciaCompetenciaPagamento(pagamento) || "-",
-          formatarDataRelatorio(getDataPagamento(pagamento)),
-          currencyFormatter.format(normalizarValor(pagamento.valor)),
-          normalizarStatusPagamento(pagamento.status),
-        ],
-      ),
+      ["Pagamentos pagos no mes", integerFormatter.format(metricas.pagamentosMes)],
+      ["Receita do mes", currencyFormatter.format(metricas.receitaMensal)],
     ];
-    const csv = criarCsv(linhas);
-    const blob = new Blob([`\uFEFF${csv}`], {
-      type: "text/csv;charset=utf-8",
-    });
+    const blocks: PdfBlock[] = [
+      criarTextoPdf("Relatorio do dashboard", {
+        font: "bold",
+        size: 18,
+        spacing: 25,
+      }),
+      criarTextoPdf(`Gerado em: ${dateTimeFormatter.format(new Date())}`, {
+        size: 10,
+      }),
+      criarTextoPdf(`Receita referente a: ${referenciaAtual}`, {
+        size: 10,
+      }),
+      criarSeparadorPdf(),
+      criarTextoPdf("Resumo", {
+        font: "bold",
+        size: 13,
+        spacing: 19,
+      }),
+      ...resumo.map(
+        ([label, value]): PdfBlock =>
+          criarTextoPdf(`${label}: ${value}`, {
+          size: 10,
+          spacing: 14,
+          }),
+      ),
+      criarSeparadorPdf(),
+      criarTextoPdf("Receita mensal", {
+        font: "bold",
+        size: 13,
+        spacing: 19,
+      }),
+      ...receitaPorMes.map(
+        (item): PdfBlock =>
+          criarTextoPdf(`${item.month}: ${currencyFormatter.format(item.revenue)}`, {
+          size: 10,
+          spacing: 14,
+          }),
+      ),
+      criarSeparadorPdf(),
+      criarTextoPdf("Pagamentos confirmados no mes", {
+        font: "bold",
+        size: 13,
+        spacing: 19,
+      }),
+      ...(pagamentosConfirmadosMes.length > 0
+        ? pagamentosConfirmadosMes.flatMap((pagamento): PdfBlock[] => [
+            criarTextoPdf(
+              `#${Number(pagamento.id)} - ${
+                getPagamentoClienteNome(pagamento) || "-"
+              } - ${currencyFormatter.format(
+                normalizarValor(pagamento.valor),
+              )}`,
+              {
+              font: "bold",
+              size: 10,
+              spacing: 15,
+              },
+            ),
+            criarTextoPdf(
+              `Plano: ${getPagamentoPlanoNome(pagamento) || "-"} | Referencia: ${
+                getReferenciaCompetenciaPagamento(pagamento) || "-"
+              }`,
+              {
+              size: 9,
+              spacing: 13,
+              },
+            ),
+            criarTextoPdf(
+              `Data: ${formatarDataRelatorio(
+                getDataPagamento(pagamento),
+              )} | Status: ${normalizarStatusPagamento(pagamento.status)}`,
+              {
+              size: 9,
+              spacing: 16,
+              },
+            ),
+          ])
+        : [
+            criarTextoPdf("Nenhum pagamento confirmado neste mes.", {
+              size: 10,
+            }),
+          ]),
+    ];
+    const blob = criarPdfTexto(blocks);
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
     link.download = `relatorio-dashboard-${new Date()
       .toISOString()
-      .slice(0, 10)}.csv`;
+      .slice(0, 10)}.pdf`;
 
     document.body.appendChild(link);
     link.click();
