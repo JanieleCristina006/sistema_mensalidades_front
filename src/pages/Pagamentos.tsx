@@ -19,6 +19,7 @@ import { usePagination } from "../hooks/usePagination";
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
 import { getAuthToken, isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
+import { normalizarStatusPagamento } from "../utils/statusPagamento";
 import type {
   ApiPagamento,
   Pagamento,
@@ -181,13 +182,8 @@ const normalizarMetodo = (metodo: string | null): PaymentMethod | null => {
     : null;
 };
 
-const normalizarStatus = (status: string): PaymentStatus => {
-  const statusNormalizado = status.toUpperCase() as PaymentStatus;
-
-  return paymentStatuses.includes(statusNormalizado)
-    ? statusNormalizado
-    : "PENDING";
-};
+const normalizarStatus = (status: string): PaymentStatus =>
+  normalizarStatusPagamento(status);
 
 const normalizarValor = (valor: ApiPagamento["valor"]) => {
   const valorNormalizado = Number(String(valor).replace(",", "."));
@@ -428,11 +424,15 @@ export const Pagamentos = () => {
         "Content-Type": "application/json",
       };
 
-      const clientesRequest = fetch(`${API_URL}/clientes`, { headers }).catch(
-        () => null,
-      );
+      const clientesRequest = fetch(`${API_URL}/clientes`, {
+        cache: "no-store",
+        headers,
+      }).catch(() => null);
 
-      const response = await fetch(`${API_URL}/pagamentos`, { headers });
+      const response = await fetch(`${API_URL}/pagamentos`, {
+        cache: "no-store",
+        headers,
+      });
 
       const responseBody = await response.text();
       const data = responseBody ? parseApiResponse(responseBody) : null;

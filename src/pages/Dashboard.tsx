@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Download } from "lucide-react";
 import { toast } from "react-toastify";
 
 import { Card } from "../components/Card";
+import { PrimaryButton } from "../components/ui/PrimaryButton";
 import { Spinner } from "../components/Spnnier";
 import type { RevenuePoint } from "../components/Chart";
 import {
@@ -10,7 +12,7 @@ import {
 } from "../components/Payment";
 import { API_URL } from "../config/api";
 import { getAuthToken } from "../utils/authToken";
-import type { PaymentStatus } from "../types/pagamentos";
+import { normalizarStatusPagamento } from "../utils/statusPagamento";
 
 const Grafico = lazy(() =>
   import("../components/Chart").then((module) => ({
@@ -30,21 +32,45 @@ type DashboardCliente = {
   status?: string | null;
 };
 
+type DashboardPessoaResumo = {
+  id?: number | string | null;
+  nome?: string | null;
+};
+
 type DashboardAssinatura = {
-  client?: { id?: number | string | null; nome?: string | null } | null;
+  client?: DashboardPessoaResumo | null;
   client_id?: number | string | null;
+  cliente?: DashboardPessoaResumo | null;
+  cliente_id?: number | string | null;
   id: number;
   status?: string | null;
 };
 
 type DashboardPagamento = {
+  assinatura?: { id?: number | string | null } | null;
   assinatura_id?: number | string | null;
   assinaturaId?: number | string | null;
-  cliente?: string | null;
+  cliente?: string | DashboardPessoaResumo | null;
+  cliente_nome?: string | null;
+  clienteNome?: string | null;
+  client?: DashboardPessoaResumo | null;
+  confirmado_em?: string | null;
+  confirmadoEm?: string | null;
+  data_pagamento?: string | null;
+  dataPagamento?: string | null;
   id: number;
   id_assinatura?: number | string | null;
   idAssinatura?: number | string | null;
+  pago_em?: string | null;
+  pagoEm?: string | null;
+  plano?: string | { nome?: string | null } | null;
+  plano_nome?: string | null;
+  planoNome?: string | null;
   referencia?: string | null;
+  referencia_ano?: number | string | null;
+  referenciaAno?: number | string | null;
+  referencia_mes?: number | string | null;
+  referenciaMes?: number | string | null;
   status?: string | null;
   valor?: number | string | null;
 };
@@ -53,13 +79,6 @@ type DashboardPlano = {
   id: number;
   status?: string | null;
 };
-
-const paymentStatuses: PaymentStatus[] = [
-  "FAILED",
-  "PAID",
-  "PENDING",
-  "REFUNDED",
-];
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -91,16 +110,29 @@ const getApiErrorMessage = (data: unknown, fallback: string) =>
       fallback
     : fallback;
 
-const normalizarStatusPagamento = (status?: string | null): PaymentStatus => {
-  const statusNormalizado = String(status ?? "").toUpperCase() as PaymentStatus;
+const normalizarTextoStatus = (status?: string | null) =>
+  String(status ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
 
-  return paymentStatuses.includes(statusNormalizado)
-    ? statusNormalizado
-    : "PENDING";
-};
+const isStatusAtivo = (status?: string | null) =>
+  ["ACTIVE", "ATIVO", "ATIVA"].includes(normalizarTextoStatus(status));
+
+const isStatusPendente = (status?: string | null) =>
+  ["PENDING", "PENDENTE", "AGUARDANDO"].includes(
+    normalizarTextoStatus(status),
+  );
 
 const normalizarValor = (valor?: number | string | null) => {
-  const valorNormalizado = Number(String(valor ?? 0).replace(",", "."));
+  const valorTexto = String(valor ?? 0).trim();
+  const valorSemMoeda = valorTexto.replace(/[^\d,.-]/g, "");
+  const valorDecimal = valorSemMoeda.includes(",")
+    ? valorSemMoeda.replace(/\./g, "").replace(",", ".")
+    : valorSemMoeda;
+  const valorNormalizado = Number(valorDecimal);
 
   return Number.isFinite(valorNormalizado) ? valorNormalizado : 0;
 };
@@ -126,16 +158,137 @@ const normalizarReferenciaPagamento = (referencia?: string | null) => {
     return `${mes.padStart(2, "0")}/${ano}`;
   }
 
-  const referenciaIso = referenciaLimpa.match(/^(\d{4})-(\d{2})/);
+  const referenciaIso = referenciaLimpa.match(/^(\d{4})-(\d{1,2})/);
 
   if (referenciaIso) {
     const [, ano, mes] = referenciaIso;
 
-    return `${mes}/${ano}`;
+    return `${mes.padStart(2, "0")}/${ano}`;
   }
 
   return referenciaLimpa;
 };
+
+const normalizarReferenciaPartes = (
+  mes?: number | string | null,
+  ano?: number | string | null,
+) => {
+  const mesNumero = Number(mes);
+  const anoTexto = String(ano ?? "").trim();
+
+  if (
+    !Number.isInteger(mesNumero) ||
+    mesNumero < 1 ||
+    mesNumero > 12 ||
+    !/^\d{4}$/.test(anoTexto)
+  ) {
+    return null;
+  }
+
+  return `${String(mesNumero).padStart(2, "0")}/${anoTexto}`;
+};
+
+const normalizarReferenciaData = (data?: string | null) => {
+  const dataLimpa = String(data ?? "").trim();
+
+  if (!dataLimpa) {
+    return null;
+  }
+
+  const dataIso = dataLimpa.match(/^(\d{4})-(\d{1,2})/);
+
+  if (dataIso) {
+    const [, ano, mes] = dataIso;
+
+    return `${mes.padStart(2, "0")}/${ano}`;
+  }
+
+  const dataBr = dataLimpa.match(/^\d{1,2}\/(\d{1,2})\/(\d{4})/);
+
+  if (dataBr) {
+    const [, mes, ano] = dataBr;
+
+    return `${mes.padStart(2, "0")}/${ano}`;
+  }
+
+  const dataParseada = new Date(dataLimpa);
+
+  if (Number.isNaN(dataParseada.getTime())) {
+    return null;
+  }
+
+  return `${String(dataParseada.getMonth() + 1).padStart(
+    2,
+    "0",
+  )}/${dataParseada.getFullYear()}`;
+};
+
+const getDataPagamento = (pagamento: DashboardPagamento) =>
+  pagamento.data_pagamento ??
+  pagamento.dataPagamento ??
+  pagamento.pago_em ??
+  pagamento.pagoEm ??
+  pagamento.confirmado_em ??
+  pagamento.confirmadoEm ??
+  null;
+
+const getReferenciaCompetenciaPagamento = (pagamento: DashboardPagamento) =>
+  normalizarReferenciaPartes(
+    pagamento.referencia_mes ?? pagamento.referenciaMes,
+    pagamento.referencia_ano ?? pagamento.referenciaAno,
+  ) ?? normalizarReferenciaPagamento(pagamento.referencia);
+
+const getReferenciaReceitaPagamento = (pagamento: DashboardPagamento) =>
+  normalizarReferenciaData(getDataPagamento(pagamento)) ??
+  getReferenciaCompetenciaPagamento(pagamento);
+
+const getPesoPagamentoConfirmado = (pagamento: DashboardPagamento) => {
+  const dataPagamento = Date.parse(String(getDataPagamento(pagamento) ?? ""));
+
+  return Number.isNaN(dataPagamento) ? Number(pagamento.id) : dataPagamento;
+};
+
+const ordenarPagamentosConfirmados = (
+  pagamentoA: DashboardPagamento,
+  pagamentoB: DashboardPagamento,
+) =>
+  getPesoPagamentoConfirmado(pagamentoB) -
+    getPesoPagamentoConfirmado(pagamentoA) ||
+  Number(pagamentoB.id) - Number(pagamentoA.id);
+
+const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+type CsvValue = number | string | null | undefined;
+
+const formatarDataRelatorio = (data?: string | null) => {
+  const dataTexto = String(data ?? "").trim();
+
+  if (!dataTexto) {
+    return "-";
+  }
+
+  const dataParseada = new Date(dataTexto);
+
+  return Number.isNaN(dataParseada.getTime())
+    ? dataTexto
+    : dateTimeFormatter.format(dataParseada);
+};
+
+const formatarCelulaCsv = (value: CsvValue) => {
+  const text = String(value ?? "");
+  const escapedText = text.replace(/"/g, '""');
+
+  return /[;"\r\n]/.test(escapedText) ? `"${escapedText}"` : escapedText;
+};
+
+const criarCsv = (linhas: CsvValue[][]) =>
+  linhas.map((linha) => linha.map(formatarCelulaCsv).join(";")).join("\r\n");
 
 const normalizarChaveCliente = (nome: string) =>
   nome
@@ -179,22 +332,53 @@ const getClienteAtivoMaps = (clientes: DashboardCliente[]) => {
     assinaturasAtivas,
     clientesAtivos,
     clientesAtivosIds,
+    possuiClientes: clientes.length > 0,
   };
 };
 
 const getAssinaturaClienteId = (assinatura: DashboardAssinatura) =>
-  Number(assinatura.client_id ?? assinatura.client?.id);
+  Number(
+    assinatura.client_id ??
+      assinatura.cliente_id ??
+      assinatura.client?.id ??
+      assinatura.cliente?.id,
+  );
 
 const getPagamentoAssinaturaId = (pagamento: DashboardPagamento) => {
   const assinaturaId =
     pagamento.assinatura_id ??
     pagamento.assinaturaId ??
     pagamento.id_assinatura ??
-    pagamento.idAssinatura;
+    pagamento.idAssinatura ??
+    pagamento.assinatura?.id;
 
   const id = Number(assinaturaId);
 
   return Number.isFinite(id) ? id : null;
+};
+
+const getPagamentoClienteNome = (pagamento: DashboardPagamento) => {
+  if (typeof pagamento.cliente === "string") {
+    return pagamento.cliente.trim();
+  }
+
+  return String(
+    pagamento.cliente?.nome ??
+      pagamento.cliente_nome ??
+      pagamento.clienteNome ??
+      pagamento.client?.nome ??
+      "",
+  ).trim();
+};
+
+const getPagamentoPlanoNome = (pagamento: DashboardPagamento) => {
+  if (typeof pagamento.plano === "string") {
+    return pagamento.plano.trim();
+  }
+
+  return String(
+    pagamento.plano?.nome ?? pagamento.plano_nome ?? pagamento.planoNome ?? "",
+  ).trim();
 };
 
 const formatarMes = (data: Date) =>
@@ -212,7 +396,11 @@ const criarReceitaPorMes = (
       return;
     }
 
-    const referencia = String(pagamento.referencia ?? "");
+    const referencia = getReferenciaReceitaPagamento(pagamento);
+
+    if (!referencia) {
+      return;
+    }
 
     receitaPorReferencia.set(
       referencia,
@@ -266,10 +454,10 @@ export const Dashboard = () => {
         pagamentosResponse,
         planosResponse,
       ] = await Promise.all([
-        fetch(`${API_URL}/clientes`, { headers }),
-        fetch(`${API_URL}/assinaturas`, { headers }),
-        fetch(`${API_URL}/pagamentos`, { headers }),
-        fetch(`${API_URL}/planos`, { headers }),
+        fetch(`${API_URL}/clientes`, { cache: "no-store", headers }),
+        fetch(`${API_URL}/assinaturas`, { cache: "no-store", headers }),
+        fetch(`${API_URL}/pagamentos`, { cache: "no-store", headers }),
+        fetch(`${API_URL}/planos`, { cache: "no-store", headers }),
       ]);
 
       const [clientesBody, assinaturasBody, pagamentosBody, planosBody] =
@@ -325,26 +513,44 @@ export const Dashboard = () => {
       }
 
       const clientesParsed = clientesData as DashboardCliente[];
+      const assinaturasParsed = assinaturasData as DashboardAssinatura[];
       const clientesAtivosMaps = getClienteAtivoMaps(clientesParsed);
+      const assinaturasVisiveis = assinaturasParsed.filter((assinatura) => {
+        const clienteId = getAssinaturaClienteId(assinatura);
+
+        if (
+          !clientesAtivosMaps.possuiClientes ||
+          !Number.isFinite(clienteId)
+        ) {
+          return true;
+        }
+
+        return clientesAtivosMaps.clientesAtivosIds.has(clienteId);
+      });
+      const assinaturasVisiveisIds = new Set(
+        assinaturasVisiveis
+          .map((assinatura) => Number(assinatura.id))
+          .filter((assinaturaId) => Number.isFinite(assinaturaId)),
+      );
 
       setClientes(clientesParsed);
-      setAssinaturas(
-        (assinaturasData as DashboardAssinatura[]).filter((assinatura) =>
-          clientesAtivosMaps.clientesAtivosIds.has(
-            getAssinaturaClienteId(assinatura),
-          ),
-        ),
-      );
+      setAssinaturas(assinaturasVisiveis);
       setPagamentos(
         (pagamentosData as DashboardPagamento[]).filter((pagamento) => {
           const assinaturaId = getPagamentoAssinaturaId(pagamento);
 
-          if (assinaturaId) {
-            return clientesAtivosMaps.assinaturasAtivas.has(assinaturaId);
+          if (assinaturaId !== null) {
+            return (
+              assinaturasVisiveisIds.has(assinaturaId) ||
+              clientesAtivosMaps.assinaturasAtivas.has(assinaturaId)
+            );
           }
 
-          return clientesAtivosMaps.clientesAtivos.has(
-            normalizarChaveCliente(String(pagamento.cliente ?? "")),
+          return (
+            !clientesAtivosMaps.possuiClientes ||
+            clientesAtivosMaps.clientesAtivos.has(
+              normalizarChaveCliente(getPagamentoClienteNome(pagamento)),
+            )
           );
         }),
       );
@@ -368,16 +574,16 @@ export const Dashboard = () => {
   const metricas = useMemo(() => {
     const referenciaAtual = getReferenciaAtual();
     const clientesAtivos = clientes.filter(
-      (cliente) => cliente.status === "ACTIVE",
+      (cliente) => isStatusAtivo(cliente.status),
     ).length;
     const assinaturasAtivas = assinaturas.filter(
-      (assinatura) => assinatura.status === "ACTIVE",
+      (assinatura) => isStatusAtivo(assinatura.status),
     ).length;
     const assinaturasPendentes = assinaturas.filter(
-      (assinatura) => assinatura.status === "PENDING",
+      (assinatura) => isStatusPendente(assinatura.status),
     ).length;
     const planosAtivos = planos.filter(
-      (plano) => plano.status === "ACTIVE",
+      (plano) => isStatusAtivo(plano.status),
     ).length;
     const pagamentosPendentes = pagamentos.filter(
       (pagamento) => normalizarStatusPagamento(pagamento.status) === "PENDING",
@@ -388,7 +594,7 @@ export const Dashboard = () => {
     const pagamentosMes = pagamentos.filter(
       (pagamento) =>
         normalizarStatusPagamento(pagamento.status) === "PAID" &&
-        normalizarReferenciaPagamento(pagamento.referencia) === referenciaAtual,
+        getReferenciaReceitaPagamento(pagamento) === referenciaAtual,
     );
     const receitaMensal = pagamentosMes.reduce(
       (total, pagamento) => total + normalizarValor(pagamento.valor),
@@ -420,29 +626,111 @@ export const Dashboard = () => {
       const mesAtual = getMesAtual();
 
       return (
-      [...pagamentos]
-        .filter(
-          (pagamento) =>
-            normalizarStatusPagamento(pagamento.status) === "PAID" &&
-            normalizarReferenciaPagamento(pagamento.referencia) ===
-              referenciaAtual,
-        )
-        .sort((a, b) => Number(b.id) - Number(a.id))
-        .slice(0, 10)
-        .map((pagamento) => ({
-          cliente: String(pagamento.cliente ?? "-"),
-          id: Number(pagamento.id),
-          referencia: normalizarReferenciaPagamento(pagamento.referencia) || "-",
-          status: normalizarStatusPagamento(pagamento.status),
-          to: `/pagamentos?status=PAID&mes=${mesAtual}&pagamento=${Number(
-            pagamento.id,
-          )}`,
-          valor: normalizarValor(pagamento.valor),
-        }))
+        [...pagamentos]
+          .filter(
+            (pagamento) =>
+              normalizarStatusPagamento(pagamento.status) === "PAID" &&
+              getReferenciaReceitaPagamento(pagamento) === referenciaAtual,
+          )
+          .sort(ordenarPagamentosConfirmados)
+          .slice(0, 10)
+          .map((pagamento) => {
+            const referencia =
+              getReferenciaCompetenciaPagamento(pagamento) || "-";
+            const mesFiltro = referencia.slice(0, 2) || mesAtual;
+
+            return {
+              cliente: getPagamentoClienteNome(pagamento) || "-",
+              id: Number(pagamento.id),
+              referencia,
+              status: normalizarStatusPagamento(pagamento.status),
+              to: `/pagamentos?status=PAID&mes=${mesFiltro}&pagamento=${Number(
+                pagamento.id,
+              )}`,
+              valor: normalizarValor(pagamento.valor),
+            };
+          })
       );
     },
     [pagamentos],
   );
+
+  const baixarRelatorio = () => {
+    const referenciaAtual = getReferenciaAtual();
+    const pagamentosConfirmadosMes = [...pagamentos]
+      .filter(
+        (pagamento) =>
+          normalizarStatusPagamento(pagamento.status) === "PAID" &&
+          getReferenciaReceitaPagamento(pagamento) === referenciaAtual,
+      )
+      .sort(ordenarPagamentosConfirmados);
+    const linhas: CsvValue[][] = [
+      ["Relatório do dashboard"],
+      ["Gerado em", dateTimeFormatter.format(new Date())],
+      ["Receita referente a", referenciaAtual],
+      [],
+      ["Resumo"],
+      ["Indicador", "Valor"],
+      ["Total de clientes", integerFormatter.format(metricas.totalClientes)],
+      ["Clientes ativos", integerFormatter.format(metricas.clientesAtivos)],
+      ["Planos ativos", integerFormatter.format(metricas.planosAtivos)],
+      ["Total de planos", integerFormatter.format(metricas.totalPlanos)],
+      [
+        "Assinaturas ativas",
+        integerFormatter.format(metricas.assinaturasAtivas),
+      ],
+      [
+        "Assinaturas pendentes",
+        integerFormatter.format(metricas.assinaturasPendentes),
+      ],
+      [
+        "Pagamentos pendentes",
+        integerFormatter.format(metricas.pagamentosPendentes),
+      ],
+      ["Pagamentos falhos", integerFormatter.format(metricas.pagamentosFalhos)],
+      ["Pagamentos pagos no mês", integerFormatter.format(metricas.pagamentosMes)],
+      ["Receita do mês", currencyFormatter.format(metricas.receitaMensal)],
+      [],
+      ["Receita mensal"],
+      ["Mês", "Receita"],
+      ...receitaPorMes.map(
+        (item): CsvValue[] => [
+          item.month,
+          currencyFormatter.format(item.revenue),
+        ],
+      ),
+      [],
+      ["Pagamentos confirmados no mês"],
+      ["ID", "Cliente", "Plano", "Referência", "Data", "Valor", "Status"],
+      ...pagamentosConfirmadosMes.map(
+        (pagamento): CsvValue[] => [
+          Number(pagamento.id),
+          getPagamentoClienteNome(pagamento) || "-",
+          getPagamentoPlanoNome(pagamento) || "-",
+          getReferenciaCompetenciaPagamento(pagamento) || "-",
+          formatarDataRelatorio(getDataPagamento(pagamento)),
+          currencyFormatter.format(normalizarValor(pagamento.valor)),
+          normalizarStatusPagamento(pagamento.status),
+        ],
+      ),
+    ];
+    const csv = criarCsv(linhas);
+    const blob = new Blob([`\uFEFF${csv}`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `relatorio-dashboard-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const loadingValue = isLoading ? (
     <Spinner color="#FFFFFF" size={24} stroke={4} />
@@ -450,6 +738,17 @@ export const Dashboard = () => {
 
   return (
     <div className="min-w-0 space-y-4 p-3 sm:p-4 2xl:p-6">
+      <div className="flex justify-end">
+        <PrimaryButton
+          icon={Download}
+          disabled={isLoading}
+          onClick={baixarRelatorio}
+          className="w-full sm:w-auto"
+        >
+          Baixar relatório
+        </PrimaryButton>
+      </div>
+
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         <Card
           title="Total de clientes"
