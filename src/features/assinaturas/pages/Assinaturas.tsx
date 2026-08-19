@@ -14,6 +14,7 @@ import { TableLoadingRow } from "../../../components/ui/TableLoadingRow";
 import { VisualizarAssinaturaModal } from "../components/VisualizarAssinaturaModal";
 import { usePagination } from "../../../hooks/usePagination";
 import { useRowActionMenu } from "../../../hooks/useRowActionMenu";
+import { API_URL } from "../../../config/api";
 import { getAuthToken, isGuestUser } from "../../../utils/authToken";
 import {
   READ_ONLY_VISITOR_MESSAGE,
@@ -24,9 +25,6 @@ import type {
   ClienteAssinatura,
   PlanoAssinatura,
 } from "../types/assinaturas";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 type ApiErrorResponse = {
   error?: string;

@@ -14,6 +14,7 @@ import { SearchInput } from "../components/ui/SearchInput";
 import { TableEmptyRow } from "../components/ui/TableEmptyRow";
 import { TableLoadingRow } from "../components/ui/TableLoadingRow";
 import { VisualizarPagamentoModal } from "../components/VisualizarPagamentoModal";
+import { API_URL } from "../config/api";
 import { usePagination } from "../hooks/usePagination";
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
 import { getAuthToken, isGuestUser } from "../utils/authToken";
@@ -24,9 +25,6 @@ import type {
   PaymentMethod,
   PaymentStatus,
 } from "../types/pagamentos";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 type ApiErrorResponse = {
   error?: string;

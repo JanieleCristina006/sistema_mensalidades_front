@@ -4,10 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import background from "../assets/background.jpg";
+import { API_URL } from "../config/api";
 import { recuperarSenhaSchema } from "../schemas/formSchemas";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 const successMessage =
   "Se o email existir em nossa base, enviaremos as instruções de recuperação.";

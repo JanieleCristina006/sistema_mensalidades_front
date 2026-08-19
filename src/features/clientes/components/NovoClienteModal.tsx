@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { clienteSchema } from "../schemas/clienteSchema";
 
 import type { NovoCliente, PlanoAssinatura } from "../types/clientes";
+import { API_URL } from "../../../config/api";
 import { getAuthToken, isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 
@@ -74,7 +75,7 @@ export const NovoClienteModal = ({
       }
 
       const response = await fetch(
-        "https://sistemamensalidades.vps8317.panel.icontainer.cloud/clientes",
+        `${API_URL}/clientes`,
         {
           method: "POST",
           headers: {

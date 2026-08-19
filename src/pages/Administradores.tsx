@@ -13,6 +13,7 @@ import { SearchInput } from "../components/ui/SearchInput";
 import { TableEmptyRow } from "../components/ui/TableEmptyRow";
 import { TableLoadingRow } from "../components/ui/TableLoadingRow";
 import { VisualizarAdministradorModal } from "../components/VisualizarAdministradorModal";
+import { API_URL } from "../config/api";
 import { usePagination } from "../hooks/usePagination";
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
 import type {
@@ -24,9 +25,6 @@ import {
   READ_ONLY_VISITOR_MESSAGE,
   ensureCanMutate,
 } from "../utils/guestAccess";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 type ApiErrorResponse = {
   error?: string;
@@ -360,7 +358,7 @@ export const Administradores = () => {
         return;
       }
 
-      const response = await fetch(`${API_URL}//admins/${administradorId}`, {
+      const response = await fetch(`${API_URL}/admins/${administradorId}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,

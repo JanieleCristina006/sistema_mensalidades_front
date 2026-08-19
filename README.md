@@ -160,7 +160,7 @@ src/
 O frontend consome a API:
 
 ```text
-https://sistemamensalidades.vps8317.panel.icontainer.cloud
+https://api-sistema-mensalidades-l7ygmv6g1-janielecristinas-projects.vercel.app
 ```
 
 Os tokens de autenticação são armazenados em `sessionStorage` e `localStorage` pelas funções de `src/utils/authToken.ts`. As chamadas protegidas enviam o token no header `Authorization: Bearer <token>`.

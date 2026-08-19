@@ -3,6 +3,7 @@ import { Check, Package } from "lucide-react";
 import { NumericFormat } from "react-number-format";
 import { toast } from "react-toastify";
 
+import { API_URL } from "../config/api";
 import { novoPlanoSchema } from "../schemas/formSchemas";
 import type { NovoPlano } from "../types/planos";
 import { getAuthToken, isGuestUser } from "../utils/authToken";
@@ -77,7 +78,7 @@ export const NovoPlanoModal = ({ onClose }: NovoPlanoModalProps) => {
       formData.append("banner", bannerFile);
 
       const response = await fetch(
-        "https://sistemamensalidades.vps8317.panel.icontainer.cloud/planos",
+        `${API_URL}/planos`,
         {
           method: "POST",
           headers: {

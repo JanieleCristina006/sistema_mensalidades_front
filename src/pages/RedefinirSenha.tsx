@@ -12,10 +12,8 @@ import {
 } from "lucide-react";
 
 import background from "../assets/background.jpg";
+import { API_URL } from "../config/api";
 import { redefinirSenhaSchema } from "../schemas/formSchemas";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 const parseApiResponse = (body: string): unknown => {
   try {

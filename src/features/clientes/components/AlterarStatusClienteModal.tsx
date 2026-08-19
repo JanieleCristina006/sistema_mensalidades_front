@@ -9,6 +9,7 @@ import {
 import { toast } from "react-toastify";
 
 import type { ClienteComStatusAssinatura } from "../types/clientes";
+import { API_URL } from "../../../config/api";
 import { getAuthToken, isGuestUser } from "../../../utils/authToken";
 import { ensureCanMutate } from "../../../utils/guestAccess";
 
@@ -25,9 +26,6 @@ type AlterarStatusClienteModalProps = {
     status: "ACTIVE" | "INACTIVE"
   ) => void;
 };
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 export const AlterarStatusClienteModal = ({
   cliente,

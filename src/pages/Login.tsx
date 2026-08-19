@@ -12,11 +12,9 @@ import {
 
 import background from "../assets/background.jpg";
 import { Spinner } from "../components/Spnnier";
+import { API_URL } from "../config/api";
 import { loginSchema } from "../schemas/formSchemas";
 import { setAuthToken, type AuthUser } from "../utils/authToken";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);

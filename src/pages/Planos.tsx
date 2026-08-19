@@ -14,6 +14,7 @@ import { TableEmptyRow } from "../components/ui/TableEmptyRow";
 import { TableLoadingRow } from "../components/ui/TableLoadingRow";
 import { VisualizarPlanoModal } from "../components/VisualizarPlanoModal";
 
+import { API_URL } from "../config/api";
 import { usePagination } from "../hooks/usePagination";
 import { useRowActionMenu } from "../hooks/useRowActionMenu";
 import { getAuthToken, isGuestUser } from "../utils/authToken";
@@ -58,7 +59,7 @@ export const Planos = () => {
       const token = getAuthToken();
 
       const response = await fetch(
-        "https://sistemamensalidades.vps8317.panel.icontainer.cloud/planos",
+        `${API_URL}/planos`,
         {
           method: "GET",
           headers: {
@@ -88,7 +89,7 @@ export const Planos = () => {
     const token = getAuthToken();
 
     const response = await fetch(
-      `https://sistemamensalidades.vps8317.panel.icontainer.cloud/planos/${planoId}/status`,
+      `${API_URL}/planos/${planoId}/status`,
       {
         method: "PATCH",
         headers: {
@@ -190,7 +191,7 @@ export const Planos = () => {
       const token = getAuthToken();
 
       const response = await fetch(
-        `https://sistemamensalidades.vps8317.panel.icontainer.cloud/planos/${planoId}`,
+        `${API_URL}/planos/${planoId}`,
         {
           method: "PUT",
           headers: {

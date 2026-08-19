@@ -2,12 +2,10 @@ import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
 import { Mail, Send, ShieldCheck, UserRound } from "lucide-react";
 
+import { API_URL } from "../config/api";
 import { recuperarSenhaSchema } from "../schemas/formSchemas";
 import { getAuthUser, isGuestUser } from "../utils/authToken";
 import { ensureCanMutate } from "../utils/guestAccess";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 const successMessage =
   "Se o e-mail existir em nossa base, enviaremos as instruções de recuperação.";

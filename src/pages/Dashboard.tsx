@@ -8,11 +8,9 @@ import {
   PagamentosRecentes,
   type PagamentoRecente,
 } from "../components/Payment";
+import { API_URL } from "../config/api";
 import { getAuthToken } from "../utils/authToken";
 import type { PaymentStatus } from "../types/pagamentos";
-
-const API_URL =
-  "https://sistemamensalidades.vps8317.panel.icontainer.cloud";
 
 const Grafico = lazy(() =>
   import("../components/Chart").then((module) => ({
